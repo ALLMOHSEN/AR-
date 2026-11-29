@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>جرد المحل بالكاميرا</title>
+<style>
+:root{--tx:#f4f7fb;--mut:#b4bfd0;--gl:rgba(255,255,255,.12);--gb:rgba(255,255,255,.25);--pr:#5eead4;--ac:#fbbf24;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--tx:#111827;--mut:#4b5563;--gl:rgba(255,255,255,.5);--gb:rgba(255,255,255,.8);--pr:#0f766e;color-scheme:light}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#0b1220;overflow-x:hidden}
+@media(prefers-color-scheme:light){body{background:#dbeafe}}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 40% at 15% 10%,#0ea5a4 0,transparent 70%),radial-gradient(50% 40% at 90% 30%,#7c3aed 0,transparent 70%),radial-gradient(60% 50% at 50% 100%,#2563eb 0,transparent 70%),#0b1220;opacity:.85}
+@media(prefers-color-scheme:light){.bg{opacity:.55}}
+.g{background:var(--gl);border:1px solid var(--gb);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);box-shadow:0 8px 32px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.3);border-radius:22px}
+main{padding:12px 12px 110px;max-width:900px;margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;margin-bottom:12px}
+.top h1{margin:0;font-size:1.1rem}
+.ib{width:46px;height:46px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--tx);cursor:pointer;border:1px solid var(--gb);background:var(--gl);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 14px rgba(0,0,0,.25);font:inherit;padding:0}
+.ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib.pr{background:linear-gradient(135deg,rgba(94,234,212,.55),rgba(59,130,246,.45))}
+.ib.dn{background:rgba(239,68,68,.45)}.ib.on{box-shadow:0 0 0 2px var(--pr),0 0 18px var(--pr)}.ib.sm{width:36px;height:36px}.ib.sm svg{width:17px;height:17px}
+.ib.big{width:64px;height:64px}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;padding:8px 12px;z-index:10}
+input,select{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--gb);background:var(--gl);color:var(--tx);font:inherit;backdrop-filter:blur(14px);outline:0}
+select option{color:#111}input::placeholder{color:var(--mut)}
+.row{display:flex;gap:8px;align-items:center;margin:10px 0}.row>input{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.card{overflow:hidden}.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.card .b{padding:10px}.card b{display:block}.card small{color:var(--mut)}.ok{color:var(--pr);font-weight:700;font-size:.85rem}
+.acts{display:flex;gap:6px;margin-top:8px;justify-content:space-between}
+.msg{color:var(--mut);font-size:.88rem;padding:4px 6px;min-height:1.5em}
+.sum{padding:10px 14px;margin-bottom:10px;font-size:.9rem}
+.stage{position:relative;overflow:hidden;border-radius:26px;background:#000;border:1px solid var(--gb)}
+.stage video{width:100%;display:block}.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.bar{display:flex;justify-content:center;gap:12px;padding:10px;margin:10px 0;align-items:center;flex-wrap:wrap}
+.chips{display:flex;flex-direction:column;gap:8px}.chip{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-radius:16px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:30;padding:12px}
+.modal.on{display:flex}.box{padding:14px;width:100%;max-width:440px;max-height:92vh;overflow:auto}
+.box video,.box img.pv{width:100%;border-radius:18px;background:#000;max-height:46vh;object-fit:contain;display:block}
+.hide{display:none!important}.badge{font-size:.78rem;padding:4px 10px;border-radius:99px}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<main>
+<div class="top g"><h1>📦 جرد المحل</h1><span class="badge g" id="aib">الذكاء: غير مفعّل</span></div>
+
+<section id="p1">
+  <div class="row"><input id="q" placeholder="ابحث في المنتجات..."><button class="ib pr" id="add" aria-label="التقاط"></button></div>
+  <div class="sum g" id="sum"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="p2" class="hide">
+  <div class="stage"><video id="v" autoplay playsinline muted></video><canvas id="c"></canvas></div>
+  <div class="msg" id="st">اضغط على أي منتج في الشاشة لإضافة وسم يدوي، أو استخدم الذكاء الاصطناعي.</div>
+  <div class="bar g">
+    <button class="ib" id="cam" aria-label="الكاميرا"></button>
+    <button class="ib pr big" id="scan" aria-label="فحص"></button>
+    <button class="ib" id="auto" aria-label="تلقائي"></button>
+    <button class="ib" id="clr" aria-label="مسح"></button>
+  </div>
+  <div class="row"><input id="find" placeholder="ابحث عن منتج لتمييزه أمام الكاميرا..."></div>
+  <div class="chips" id="chips"></div>
+</section>
+</main>
+
+<nav class="nav g"><button class="ib on" id="t1" aria-label="المنتجات"></button><button class="ib" id="t2" aria-label="البث المباشر"></button><button class="ib" id="ai" aria-label="تفعيل الذكاء"></button></nav>
+
+<div class="modal" id="m"><div class="box g">
+  <video id="mv" autoplay playsinline muted></video><img id="mi" class="pv hide" alt="">
+  <div class="bar"><button class="ib pr big" id="shot"></button><label class="ib" id="fl"><input type="file" accept="image/*" capture="environment" id="file" class="hide"></label><button class="ib dn" id="cl"></button></div>
+  <div class="msg" id="mm"></div>
+  <input id="fn" placeholder="اسم المنتج" class="hide" style="margin-bottom:8px">
+  <input id="fp" type="number" inputmode="numeric" placeholder="السعر التقريبي (دينار)" class="hide" style="margin-bottom:8px">
+  <div class="bar"><button class="ib sm" id="re"></button><button class="ib pr hide" id="sv"></button></div>
+</div></div>
+
+<div class="modal" id="tm"><div class="box g">
+  <div class="msg">وسم منتج في هذه النقطة</div>
+  <select id="ts" style="margin-bottom:8px"></select>
+  <input id="tn" placeholder="اسم المنتج الجديد" style="margin-bottom:8px">
+  <input id="tp" type="number" inputmode="numeric" placeholder="السعر (دينار)" style="margin-bottom:8px">
+  <div class="bar"><button class="ib pr" id="tok"></button><button class="ib dn" id="tcl"></button></div>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const P={box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',live:'<rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><circle cx="12" cy="12" r="3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',ok:'<path d="M5 12l5 5 9-10"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',edit:'<path d="M4 20h4l11-11-4-4L4 16z"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/>',auto:'<path d="M20 12a8 8 0 11-3-6.2M20 4v5h-5"/>',eraser:'<path d="M4 16l9-9 6 6-6 6H8z"/><path d="M12 20h8"/>',redo:'<path d="M4 12a8 8 0 018-8 8 8 0 016 2.7M20 4v5h-5"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24">${P[n]}</svg>`;
+const set=(id,n)=>$('#'+id).innerHTML=ic(n);
+[['add','cam'],['t1','box'],['t2','live'],['ai','spark'],['cam','live'],['scan','scan'],['auto','auto'],['clr','eraser'],['shot','cam'],['fl','img'],['cl','x'],['re','redo'],['sv','ok'],['tok','ok'],['tcl','x']].forEach(a=>set(...a));
+$('#fl').insertAdjacentElement('beforeend',$('#file'));
+
+const fmt=n=>(Math.round(+n)||0).toLocaleString('ar-IQ')+' د.ع';
+let items=[];try{items=JSON.parse(localStorage.getItem('inv')||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem('inv',JSON.stringify(items))}catch(e){alert('ذاكرة المتصفح ممتلئة')}};
+
+/* ---------- AI ---------- */
+let S=null;
+function badge(t,ok){$('#aib').textContent=t;$('#aib').style.color=ok?'var(--pr)':'var(--mut)'}
+async function getAI(){
+  if(S)return S;
+  try{S=window.claude?await window.claude.use('sample'):null}catch(e){S=null}
+  return S;
+}
+async function ask(prompt,blob){
+  const s=await getAI();if(!s)throw new Error('الذكاء غير متاح هنا. افتح الرابط داخل claude.ai أو استخدم الوضع اليدوي');
+  const r=await s(prompt,{images:[blob],cache:false});
+  const t=typeof r==='string'?r:(r&&r.text)||'';const m=t.match(/[\[{][\s\S]*[\]}]/);
+  if(!m)throw new Error('رد غير مفهوم');return JSON.parse(m[0]);
+}
+$('#ai').onclick=async()=>{
+  badge('الذكاء: جارٍ التفعيل...');
+  const s=await getAI();
+  if(!s){badge('الذكاء: غير متاح (وضع يدوي)');alert('الذكاء الاصطناعي يعمل فقط عند فتح الصفحة من claude.ai وأنت مسجّل الدخول. الوضع اليدوي يعمل دائماً.');return}
+  try{await s('أجب بكلمة: جاهز',{cache:false});badge('الذكاء: مفعّل ✓',true);$('#ai').classList.add('on')}
+  catch(e){badge('الذكاء: '+(e.code==='not_granted'?'تم رفض الإذن':'تعذّر التفعيل'))}
+};
+getAI().then(s=>badge(s?'الذكاء: اضغط ✨ للتفعيل':'الذكاء: يدوي',false));
+
+/* ---------- camera helpers ---------- */
+function grab(src,w,h,max=800,crop){
+  const k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');
+  if(crop){const[x,y,cw,ch]=crop;c.width=Math.max(8,cw*k);c.height=Math.max(8,ch*k);c.getContext('2d').drawImage(src,x,y,cw,ch,0,0,c.width,c.height)}
+  else{c.width=w*k;c.height=h*k;c.getContext('2d').drawImage(src,0,0,c.width,c.height)}
+  return new Promise(r=>c.toBlob(b=>r({blob:b,url:c.toDataURL('image/jpeg',.7)}),'image/jpeg',.8));
+}
+async function open(v){const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}},audio:false});v.srcObject=s;await v.play().catch(()=>{});return s}
+const stop=s=>s&&s.getTracks().forEach(t=>t.stop());
+
+/* ---------- tabs ---------- */
+function tab(n){$('#p1').classList.toggle('hide',n!=1);$('#p2').classList.toggle('hide',n!=2);$('#t1').classList.toggle('on',n==1);$('#t2').classList.toggle('on',n==2);if(n==2)startLive();else stopLive()}
+$('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);
+
+/* ---------- products ---------- */
+function render(){
+  const q=$('#q').value.trim(),L=items.filter(i=>!q||i.name.includes(q));
+  $('#sum').textContent=`المنتجات: ${items.length} · مجرود: ${items.filter(i=>i.ok).length} · القيمة التقريبية: ${fmt(items.reduce((a,i)=>a+i.price*(i.qty||1),0))}`;
+  const g=$('#grid');g.innerHTML='';
+  L.forEach(i=>{
+    const d=document.createElement('div');d.className='card g';
+    const im=document.createElement('img');im.src=i.img;d.append(im);
+    const b=document.createElement('div');b.className='b';
+    const n=document.createElement('b');n.textContent=i.name;
+    const p=document.createElement('small');p.textContent=fmt(i.price)+' × '+(i.qty||1);
+    const st=document.createElement('div');st.className='ok';st.textContent=i.ok?'✓ مجرود':'';
+    const r=document.createElement('div');r.className='acts';
+    const mk=(ico,f,c='')=>{const x=document.createElement('button');x.className='ib sm '+c;x.innerHTML=ic(ico);x.onclick=f;return x};
+    r.append(mk('plus',()=>{i.qty=(i.qty||1)+1;save();render()}),mk('minus',()=>{i.qty=Math.max(1,(i.qty||1)-1);save();render()}),
+      mk('edit',()=>{const a=prompt('الاسم',i.name);if(a===null)return;const c=prompt('السعر (دينار)',i.price);i.name=a.trim()||i.name;if(c&&!isNaN(+c))i.price=+c;save();render()}),
+      mk('trash',()=>{if(confirm('حذف المنتج؟')){items=items.filter(x=>x!==i);save();render()}},'dn'));
+    b.append(n,p,st,r);d.append(b);g.append(d);
+  });
+}
+$('#q').oninput=render;
+
+let ms=null,cur=null;
+function mReset(){cur=null;$('#mi').classList.add('hide');$('#mv').classList.remove('hide');['fn','fp','sv'].forEach(x=>$('#'+x).classList.add('hide'));$('#shot').classList.remove('hide')}
+$('#add').onclick=async()=>{
+  $('#m').classList.add('on');mReset();$('#mm').textContent='وجّه الكاميرا نحو المنتج ثم اضغط التقاط.';
+  try{ms=await open($('#mv'))}catch(e){$('#mm').textContent='تعذّر تشغيل الكاميرا. استخدم زر الصورة لاختيار صورة من الجهاز.'}
+};
+$('#cl').onclick=()=>{stop(ms);ms=null;$('#m').classList.remove('on')};
+$('#re').onclick=async()=>{mReset();$('#mm').textContent='';if(!ms){try{ms=await open($('#mv'))}catch(e){}}};
+async function analyze(g){
+  cur={img:g.url};$('#mv').classList.add('hide');$('#mi').src=g.url;$('#mi').classList.remove('hide');$('#shot').classList.add('hide');
+  ['fn','fp','sv'].forEach(x=>$('#'+x).classList.remove('hide'));$('#fn').focus();
+  $('#mm').textContent='أدخل الاسم والسعر يدوياً، أو انتظر اقتراح الذكاء الاصطناعي...';
+  try{
+    const r=await ask('أنت نظام جرد لمحل في العراق. في الصورة منتج رئيسي واحد. أعد JSON فقط بالشكل {"name":"اسم المنتج بالعربية مع الماركة والحجم إن ظهرا","price":رقم سعر البيع التقريبي بالدينار العراقي}',g.blob);
+    if(!$('#fn').value)$('#fn').value=r.name||'';if(!$('#fp').value)$('#fp').value=Math.round(+r.price)||'';
+    $('#mm').textContent='اقترح الذكاء الاسم والسعر. عدّلهما ثم احفظ.';badge('الذكاء: مفعّل ✓',true);
+  }catch(e){$('#mm').textContent='الوضع اليدوي: '+(e.message||'تعذّر التحليل')}
+}
+$('#shot').onclick=async()=>{const v=$('#mv');if(!v.videoWidth)return;analyze(await grab(v,v.videoWidth,v.videoHeight,640))};
+$('#file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;const im=new Image();im.src=URL.createObjectURL(f);await im.decode();
+  stop(ms);ms=null;analyze(await grab(im,im.naturalWidth,im.naturalHeight,640));e.target.value='';
+};
+$('#sv').onclick=()=>{
+  const n=$('#fn').value.trim();if(!n||!cur)return;
+  items.unshift({id:Date.now(),name:n,price:+$('#fp').value||0,img:cur.img,qty:1,ok:false});save();render();$('#cl').onclick();
+};
+
+/* ---------- live AR ---------- */
+let ls=null,dets=[],busy=false,timer=null,auto=false;
+const v=$('#v'),cv=$('#c'),cx=cv.getContext('2d');
+const norm=s=>String(s).replace(/\s+/g,'').toLowerCase();
+const match=n=>items.find(i=>norm(i.name)===norm(n))||items.find(i=>norm(i.name).includes(norm(n))||norm(n).includes(norm(i.name)));
+async function startLive(){
+  if(ls)return;
+  try{ls=await open(v);$('#cam').classList.add('on');$('#st').textContent='الكاميرا تعمل. المس أي منتج لوسمه يدوياً، أو اضغط زر الفحص للذكاء.';loop()}
+  catch(e){$('#st').textContent='تعذّر تشغيل الكاميرا. امنح المتصفح إذن الكاميرا.'}
+}
+function stopLive(){stop(ls);ls=null;v.srcObject=null;clearInterval(timer);$('#cam').classList.remove('on')}
+$('#cam').onclick=()=>ls?stopLive():startLive();
+$('#clr').onclick=()=>{dets=[];chips()};
+$('#auto').onclick=()=>{auto=!auto;$('#auto').classList.toggle('on',auto);clearInterval(timer);if(auto)timer=setInterval(scan,5000)};
+$('#scan').onclick=()=>scan();
+async function scan(){
+  if(busy||!ls||!v.videoWidth)return;busy=true;$('#st').textContent='الذكاء يحلل الكادر...';
+  try{
+    const fr=await grab(v,v.videoWidth,v.videoHeight,800);
+    const list=items.slice(0,60).map(i=>i.name).join('، ')||'(لا توجد)';
+    const r=await ask(`حدد كل المنتجات الظاهرة بوضوح في هذه الصورة (محل عراقي). لكل منتج أعد: name (إن طابق منتجاً من القائمة فاستخدم اسمه حرفياً وإلا اسماً عربياً جديداً)، price (سعر تقريبي بالدينار العراقي، رقم)، box = [x,y,w,h] كنسب بين 0 و1 من أبعاد الصورة. القائمة: ${list}. أعد مصفوفة JSON فقط.`,fr.blob);
+    const arr=(Array.isArray(r)?r:r.items||[]).filter(d=>d&&d.name&&Array.isArray(d.box)&&d.box.length==4).map(d=>{const m=match(d.name);return{name:m?m.name:String(d.name),price:m?m.price:+d.price||0,box:d.box.map(Number),m}});
+    dets=dets.filter(d=>d.man).concat(arr);badge('الذكاء: مفعّل ✓',true);
+    $('#st').textContent=arr.length?`وجد الذكاء ${arr.length} منتج.`:'لم يجد الذكاء منتجات. جرّب الوسم اليدوي بلمس المنتج.';chips();
+  }catch(e){$('#st').textContent='الذكاء: '+(e.message||e.code||'تعذّر الفحص')+' — استخدم الوسم اليدوي.'}
+  busy=false;
+}
+function chips(){
+  const c=$('#chips');c.innerHTML='';
+  dets.forEach(d=>{
+    const e=document.createElement('div');e.className='chip g';
+    const t=document.createElement('span');t.textContent=`${d.name} — ${fmt(d.price)}`;
+    const b=document.createElement('button');b.className='ib sm'+(d.m&&d.m.ok?' on':'');b.innerHTML=ic('ok');b.setAttribute('aria-label','مجرود');
+    b.onclick=async()=>{
+      if(d.m)d.m.ok=true;else{const x=await addCat(d);d.m=x;x.ok=true}
+      save();render();chips();
+    };
+    e.append(t,b);c.append(e);
+  });
+}
+async function addCat(d){
+  const[x,y,w,h]=d.box,W=v.videoWidth,H=v.videoHeight;
+  const g=await grab(v,W,H,320,[Math.max(0,x*W),Math.max(0,y*H),Math.max(8,Math.min(w*W,W)),Math.max(8,Math.min(h*H,H))]);
+  const m={id:Date.now(),name:d.name,price:d.price,img:g.url,qty:1,ok:false};items.unshift(m);return m;
+}
+/* وسم يدوي بلمس الشاشة */
+let pt=null;
+cv.onclick=e=>{
+  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  const hit=dets.find(d=>x>=d.box[0]&&x<=d.box[0]+d.box[2]&&y>=d.box[1]&&y<=d.box[1]+d.box[3]);
+  if(hit){if(confirm('حذف هذا الوسم؟')){dets=dets.filter(d=>d!==hit);chips()}return}
+  pt={x,y};const s=$('#ts');s.innerHTML='';
+  const o0=new Option('— منتج جديد —','');s.add(o0);items.forEach(i=>s.add(new Option(i.name+' · '+fmt(i.price),i.id)));
+  $('#tn').value='';$('#tp').value='';$('#tn').classList.remove('hide');$('#tp').classList.remove('hide');$('#tm').classList.add('on');
+};
+$('#ts').onchange=()=>{const n=!$('#ts').value;$('#tn').classList.toggle('hide',!n);$('#tp').classList.toggle('hide',!n)};
+$('#tcl').onclick=()=>$('#tm').classList.remove('on');
+$('#tok').onclick=async()=>{
+  if(!pt)return;const box=[Math.max(0,pt.x-.1),Math.max(0,pt.y-.1),.2,.2];let d;
+  const id=$('#ts').value;
+  if(id){const m=items.find(i=>String(i.id)===id);d={name:m.name,price:m.price,box,m,man:1}}
+  else{const n=$('#tn').value.trim();if(!n)return;d={name:n,price:+$('#tp').value||0,box,man:1};d.m=await addCat(d);save();render()}
+  dets.push(d);chips();$('#tm').classList.remove('on');
+};
+function loop(){
+  if(!ls)return;
+  const W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight;cx.clearRect(0,0,W,H);
+  const q=norm($('#find').value||''),pulse=(Math.sin(Date.now()/200)+1)/2;
+  cx.font='bold 14px system-ui,Tahoma,Arial';cx.textBaseline='middle';
+  dets.forEach((d,i)=>{
+    const[x,y,w,h]=d.box,bx=x*W,by=y*H,bw=w*W,bh=h*H,hit=q&&norm(d.name).includes(q),dim=q&&!hit;
+    const col=hit?'#fbbf24':(d.man?'#a78bfa':'#5eead4');
+    cx.globalAlpha=dim?.25:1;cx.strokeStyle=col;cx.lineWidth=hit?3+pulse*3:2;
+    cx.beginPath();cx.roundRect(bx,by,bw,bh,10);cx.stroke();
+    const t=`${d.name} · ${fmt(d.price)}`,tw=cx.measureText(t).width+20,th=28;
+    const lx=Math.min(Math.max(4,bx+bw/2-tw/2),W-tw-4);let ly=by-36-(i%2)*32;if(ly<4)ly=Math.min(H-th-4,by+bh+10+(i%2)*32);
+    const ax=bx+bw/2,ay=ly<by?by:by+bh;
+    cx.beginPath();cx.moveTo(ax,ay);cx.lineTo(lx+tw/2,ly+th/2);cx.stroke();
+    cx.fillStyle='rgba(255,255,255,.2)';cx.beginPath();cx.roundRect(lx,ly,tw,th,14);cx.fill();cx.stroke();
+    cx.fillStyle='#fff';cx.textAlign='center';cx.fillText(t,lx+tw/2,ly+th/2);
+    cx.beginPath();cx.arc(ax,ay,4,0,7);cx.fillStyle=col;cx.fill();
+  });
+  cx.globalAlpha=1;requestAnimationFrame(loop);
+}
+render();
+</script>
+</body>
+</html>
