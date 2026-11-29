@@ -70,7 +70,7 @@ select option{color:#111}input::placeholder{color:var(--mut)}
 
 <div class="modal" id="m"><div class="box g">
   <video id="mv" autoplay playsinline muted></video><img id="mi" class="pv hide" alt="">
-  <div class="bar"><button class="ib pr big" id="shot"></button><label class="ib" id="fl"><input type="file" accept="image/*" capture="environment" id="file" class="hide"></label><button class="ib dn" id="cl"></button></div>
+  <div class="bar"><button class="ib pr big" id="shot"></button><button class="ib" id="fl" aria-label="صورة"></button><input type="file" accept="image/*" id="file" class="hide"><button class="ib dn" id="cl"></button></div>
   <div class="msg" id="mm"></div>
   <input id="fn" placeholder="اسم المنتج" class="hide" style="margin-bottom:8px">
   <input id="fp" type="number" inputmode="numeric" placeholder="السعر التقريبي (دينار)" class="hide" style="margin-bottom:8px">
@@ -99,7 +99,7 @@ const P={box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8
 const ic=n=>`<svg viewBox="0 0 24 24">${P[n]}</svg>`;
 const set=(id,n)=>$('#'+id).innerHTML=ic(n);
 [['add','cam'],['t1','box'],['t2','live'],['ai','spark'],['cam','live'],['scan','scan'],['auto','auto'],['clr','eraser'],['shot','cam'],['fl','img'],['cl','x'],['re','redo'],['sv','ok'],['tok','ok'],['tcl','x'],['ssv','ok'],['scl','x']].forEach(a=>set(...a));
-$('#fl').insertAdjacentElement('beforeend',$('#file'));
+$('#fl').onclick=()=>$('#file').click();
 
 const fmt=n=>(Math.round(+n)||0).toLocaleString('ar-IQ')+' د.ع';
 let items=[];try{items=JSON.parse(localStorage.getItem('inv')||'[]')}catch(e){}
