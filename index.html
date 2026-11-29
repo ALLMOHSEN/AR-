@@ -44,7 +44,7 @@ select option{color:#111}input::placeholder{color:var(--mut)}
 <body>
 <div class="bg"></div>
 <main>
-<div class="top g"><h1>📦 جرد المحل</h1><span class="badge g" id="aib">الذكاء: غير مفعّل</span></div>
+<div class="top g"><h1>📦 جرد المحل</h1><span class="badge g" id="aib">الذكاء: يدوي</span></div>
 
 <section id="p1">
   <div class="row"><input id="q" placeholder="ابحث في المنتجات..."><button class="ib pr" id="add" aria-label="التقاط"></button></div>
@@ -77,6 +77,14 @@ select option{color:#111}input::placeholder{color:var(--mut)}
   <div class="bar"><button class="ib sm" id="re"></button><button class="ib pr hide" id="sv"></button></div>
 </div></div>
 
+<div class="modal" id="sm"><div class="box g">
+  <div class="msg">الذكاء الاصطناعي المجاني (Google Gemini). احصل على مفتاح مجاني من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--pr)">aistudio.google.com/apikey</a> وألصقه هنا. يُحفظ في جهازك فقط.</div>
+  <input id="sk" placeholder="مفتاح Gemini API" style="margin-bottom:8px" autocomplete="off">
+  <input id="smd" placeholder="اسم النموذج" style="margin-bottom:8px">
+  <div class="msg" id="sx"></div>
+  <div class="bar"><button class="ib pr" id="ssv"></button><button class="ib dn" id="scl"></button></div>
+</div></div>
+
 <div class="modal" id="tm"><div class="box g">
   <div class="msg">وسم منتج في هذه النقطة</div>
   <select id="ts" style="margin-bottom:8px"></select>
@@ -90,35 +98,39 @@ const $=s=>document.querySelector(s);
 const P={box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',live:'<rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><circle cx="12" cy="12" r="3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',ok:'<path d="M5 12l5 5 9-10"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',edit:'<path d="M4 20h4l11-11-4-4L4 16z"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/>',auto:'<path d="M20 12a8 8 0 11-3-6.2M20 4v5h-5"/>',eraser:'<path d="M4 16l9-9 6 6-6 6H8z"/><path d="M12 20h8"/>',redo:'<path d="M4 12a8 8 0 018-8 8 8 0 016 2.7M20 4v5h-5"/>'};
 const ic=n=>`<svg viewBox="0 0 24 24">${P[n]}</svg>`;
 const set=(id,n)=>$('#'+id).innerHTML=ic(n);
-[['add','cam'],['t1','box'],['t2','live'],['ai','spark'],['cam','live'],['scan','scan'],['auto','auto'],['clr','eraser'],['shot','cam'],['fl','img'],['cl','x'],['re','redo'],['sv','ok'],['tok','ok'],['tcl','x']].forEach(a=>set(...a));
+[['add','cam'],['t1','box'],['t2','live'],['ai','spark'],['cam','live'],['scan','scan'],['auto','auto'],['clr','eraser'],['shot','cam'],['fl','img'],['cl','x'],['re','redo'],['sv','ok'],['tok','ok'],['tcl','x'],['ssv','ok'],['scl','x']].forEach(a=>set(...a));
 $('#fl').insertAdjacentElement('beforeend',$('#file'));
 
 const fmt=n=>(Math.round(+n)||0).toLocaleString('ar-IQ')+' د.ع';
 let items=[];try{items=JSON.parse(localStorage.getItem('inv')||'[]')}catch(e){}
 const save=()=>{try{localStorage.setItem('inv',JSON.stringify(items))}catch(e){alert('ذاكرة المتصفح ممتلئة')}};
 
-/* ---------- AI ---------- */
-let S=null;
+/* ---------- AI (Gemini مجاني) ---------- */
+let K=localStorage.getItem('gk')||'',MD=localStorage.getItem('gm')||'gemini-flash-latest';
 function badge(t,ok){$('#aib').textContent=t;$('#aib').style.color=ok?'var(--pr)':'var(--mut)'}
-async function getAI(){
-  if(S)return S;
-  try{S=window.claude?await window.claude.use('sample'):null}catch(e){S=null}
-  return S;
+async function gem(parts){
+  if(!K)throw new Error('أدخل مفتاح Gemini المجاني من زر ✨');
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MD)}:generateContent?key=${encodeURIComponent(K)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:{temperature:.2}})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error((j.error&&j.error.message)||('خطأ '+r.status));
+  return((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('');
 }
-async function ask(prompt,blob){
-  const s=await getAI();if(!s)throw new Error('الذكاء غير متاح هنا. افتح الرابط داخل claude.ai أو استخدم الوضع اليدوي');
-  const r=await s(prompt,{images:[blob],cache:false});
-  const t=typeof r==='string'?r:(r&&r.text)||'';const m=t.match(/[\[{][\s\S]*[\]}]/);
-  if(!m)throw new Error('رد غير مفهوم');return JSON.parse(m[0]);
+async function ask(prompt,dataUrl){
+  const t=await gem([{text:prompt+'\nأعد JSON فقط بدون أي شرح.'},{inline_data:{mime_type:'image/jpeg',data:dataUrl.split(',')[1]}}]);
+  const m=t.match(/[\[{][\s\S]*[\]}]/);if(!m)throw new Error('رد غير مفهوم');return JSON.parse(m[0]);
 }
-$('#ai').onclick=async()=>{
-  badge('الذكاء: جارٍ التفعيل...');
-  const s=await getAI();
-  if(!s){badge('الذكاء: غير متاح (وضع يدوي)');alert('الذكاء الاصطناعي يعمل فقط عند فتح الصفحة من claude.ai وأنت مسجّل الدخول. الوضع اليدوي يعمل دائماً.');return}
-  try{await s('أجب بكلمة: جاهز',{cache:false});badge('الذكاء: مفعّل ✓',true);$('#ai').classList.add('on')}
-  catch(e){badge('الذكاء: '+(e.code==='not_granted'?'تم رفض الإذن':'تعذّر التفعيل'))}
+function aiState(){badge(K?'الذكاء: Gemini مفعّل':'الذكاء: يدوي (أضف مفتاحاً ✨)',!!K);$('#ai').classList.toggle('on',!!K)}
+$('#ai').onclick=()=>{$('#sk').value=K;$('#smd').value=MD;$('#sx').textContent='';$('#sm').classList.add('on')};
+$('#scl').onclick=()=>$('#sm').classList.remove('on');
+$('#ssv').onclick=async()=>{
+  K=$('#sk').value.trim();MD=$('#smd').value.trim()||'gemini-flash-latest';
+  try{localStorage.setItem('gk',K);localStorage.setItem('gm',MD)}catch(e){}
+  aiState();if(!K){$('#sx').textContent='تم المسح. الوضع اليدوي فقط.';return}
+  $('#sx').textContent='جارٍ الاختبار...';
+  try{await gem([{text:'أجب بكلمة واحدة: جاهز'}]);$('#sx').textContent='يعمل ✓';setTimeout(()=>$('#sm').classList.remove('on'),700)}
+  catch(e){$('#sx').textContent='فشل: '+e.message}
 };
-getAI().then(s=>badge(s?'الذكاء: اضغط ✨ للتفعيل':'الذكاء: يدوي',false));
+aiState();
 
 /* ---------- camera helpers ---------- */
 function grab(src,w,h,max=800,crop){
@@ -169,7 +181,7 @@ async function analyze(g){
   ['fn','fp','sv'].forEach(x=>$('#'+x).classList.remove('hide'));$('#fn').focus();
   $('#mm').textContent='أدخل الاسم والسعر يدوياً، أو انتظر اقتراح الذكاء الاصطناعي...';
   try{
-    const r=await ask('أنت نظام جرد لمحل في العراق. في الصورة منتج رئيسي واحد. أعد JSON فقط بالشكل {"name":"اسم المنتج بالعربية مع الماركة والحجم إن ظهرا","price":رقم سعر البيع التقريبي بالدينار العراقي}',g.blob);
+    const r=await ask('أنت نظام جرد لمحل في العراق. في الصورة منتج رئيسي واحد. أعد JSON فقط بالشكل {"name":"اسم المنتج بالعربية مع الماركة والحجم إن ظهرا","price":رقم سعر البيع التقريبي بالدينار العراقي}',g.url);
     if(!$('#fn').value)$('#fn').value=r.name||'';if(!$('#fp').value)$('#fp').value=Math.round(+r.price)||'';
     $('#mm').textContent='اقترح الذكاء الاسم والسعر. عدّلهما ثم احفظ.';badge('الذكاء: مفعّل ✓',true);
   }catch(e){$('#mm').textContent='الوضع اليدوي: '+(e.message||'تعذّر التحليل')}
@@ -204,7 +216,7 @@ async function scan(){
   try{
     const fr=await grab(v,v.videoWidth,v.videoHeight,800);
     const list=items.slice(0,60).map(i=>i.name).join('، ')||'(لا توجد)';
-    const r=await ask(`حدد كل المنتجات الظاهرة بوضوح في هذه الصورة (محل عراقي). لكل منتج أعد: name (إن طابق منتجاً من القائمة فاستخدم اسمه حرفياً وإلا اسماً عربياً جديداً)، price (سعر تقريبي بالدينار العراقي، رقم)، box = [x,y,w,h] كنسب بين 0 و1 من أبعاد الصورة. القائمة: ${list}. أعد مصفوفة JSON فقط.`,fr.blob);
+    const r=await ask(`حدد كل المنتجات الظاهرة بوضوح في هذه الصورة (محل عراقي). لكل منتج أعد: name (إن طابق منتجاً من القائمة فاستخدم اسمه حرفياً وإلا اسماً عربياً جديداً)، price (سعر تقريبي بالدينار العراقي، رقم)، box = [x,y,w,h] كنسب بين 0 و1 من أبعاد الصورة. القائمة: ${list}. أعد مصفوفة JSON فقط.`,fr.url);
     const arr=(Array.isArray(r)?r:r.items||[]).filter(d=>d&&d.name&&Array.isArray(d.box)&&d.box.length==4).map(d=>{const m=match(d.name);return{name:m?m.name:String(d.name),price:m?m.price:+d.price||0,box:d.box.map(Number),m}});
     dets=dets.filter(d=>d.man).concat(arr);badge('الذكاء: مفعّل ✓',true);
     $('#st').textContent=arr.length?`وجد الذكاء ${arr.length} منتج.`:'لم يجد الذكاء منتجات. جرّب الوسم اليدوي بلمس المنتج.';chips();
