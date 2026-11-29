@@ -1,286 +1,1620 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>جرد المحل بالكاميرا</title>
-<style>
-:root{--tx:#f4f7fb;--mut:#b4bfd0;--gl:rgba(255,255,255,.12);--gb:rgba(255,255,255,.25);--pr:#5eead4;--ac:#fbbf24;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--tx:#111827;--mut:#4b5563;--gl:rgba(255,255,255,.5);--gb:rgba(255,255,255,.8);--pr:#0f766e;color-scheme:light}}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100vh;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#0b1220;overflow-x:hidden}
-@media(prefers-color-scheme:light){body{background:#dbeafe}}
-.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 40% at 15% 10%,#0ea5a4 0,transparent 70%),radial-gradient(50% 40% at 90% 30%,#7c3aed 0,transparent 70%),radial-gradient(60% 50% at 50% 100%,#2563eb 0,transparent 70%),#0b1220;opacity:.85}
-@media(prefers-color-scheme:light){.bg{opacity:.55}}
-.g{background:var(--gl);border:1px solid var(--gb);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);box-shadow:0 8px 32px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.3);border-radius:22px}
-main{padding:12px 12px 110px;max-width:900px;margin:auto}
-.top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;margin-bottom:12px}
-.top h1{margin:0;font-size:1.1rem}
-.ib{width:46px;height:46px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--tx);cursor:pointer;border:1px solid var(--gb);background:var(--gl);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 14px rgba(0,0,0,.25);font:inherit;padding:0}
-.ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ib.pr{background:linear-gradient(135deg,rgba(94,234,212,.55),rgba(59,130,246,.45))}
-.ib.dn{background:rgba(239,68,68,.45)}.ib.on{box-shadow:0 0 0 2px var(--pr),0 0 18px var(--pr)}.ib.sm{width:36px;height:36px}.ib.sm svg{width:17px;height:17px}
-.ib.big{width:64px;height:64px}
-.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;padding:8px 12px;z-index:10}
-input,select{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--gb);background:var(--gl);color:var(--tx);font:inherit;backdrop-filter:blur(14px);outline:0}
-select option{color:#111}input::placeholder{color:var(--mut)}
-.row{display:flex;gap:8px;align-items:center;margin:10px 0}.row>input{flex:1}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
-.card{overflow:hidden}.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
-.card .b{padding:10px}.card b{display:block}.card small{color:var(--mut)}.ok{color:var(--pr);font-weight:700;font-size:.85rem}
-.acts{display:flex;gap:6px;margin-top:8px;justify-content:space-between}
-.msg{color:var(--mut);font-size:.88rem;padding:4px 6px;min-height:1.5em}
-.sum{padding:10px 14px;margin-bottom:10px;font-size:.9rem}
-.stage{position:relative;overflow:hidden;border-radius:26px;background:#000;border:1px solid var(--gb)}
-.stage video{width:100%;display:block}.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
-.bar{display:flex;justify-content:center;gap:12px;padding:10px;margin:10px 0;align-items:center;flex-wrap:wrap}
-.chips{display:flex;flex-direction:column;gap:8px}.chip{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-radius:16px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:30;padding:12px}
-.modal.on{display:flex}.box{padding:14px;width:100%;max-width:440px;max-height:92vh;overflow:auto}
-.box video,.box img.pv{width:100%;border-radius:18px;background:#000;max-height:46vh;object-fit:contain;display:block}
-.hide{display:none!important}.badge{font-size:.78rem;padding:4px 10px;border-radius:99px}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مكتبة الربيعي | الجولة الافتراضية 3D</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Three.js & OrbitControls & GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #141210;
+            user-select: none;
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            cursor: grab;
+        }
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+        /* Glassmorphism Styles */
+        .glass-panel {
+            background: rgba(24, 21, 19, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 235, 205, 0.16);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+        .glass-light {
+            background: rgba(255, 250, 244, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+        /* Custom Scrollbar */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Hotspot Pulse Animation */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.9; }
+            70% { transform: scale(2.1); opacity: 0; }
+            100% { transform: scale(2.1); opacity: 0; }
+        }
+        .hotspot-pin {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            z-index: 15;
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .hotspot-pin:hover {
+            transform: translate(-50%, -50%) scale(1.15);
+            z-index: 25;
+        }
+        .hotspot-ring {
+            position: absolute;
+            inset: -4px;
+            border-radius: 9999px;
+            background: rgba(251, 191, 36, 0.65);
+            animation: pulse-ring 2s infinite;
+            pointer-events: none;
+        }
+        /* Loading Spinner */
+        .loader-ring {
+            border: 4px solid rgba(255, 255, 255, 0.15);
+            border-top: 4px solid #f59e0b;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
 </head>
-<body>
-<div class="bg"></div>
-<main>
-<div class="top g"><h1>📦 جرد المحل</h1><span class="badge g" id="aib">الذكاء: يدوي</span></div>
+<body class="text-stone-100">
 
-<section id="p1">
-  <div class="row"><input id="q" placeholder="ابحث في المنتجات..."><button class="ib pr" id="add" aria-label="التقاط"></button></div>
-  <div class="sum g" id="sum"></div>
-  <div class="grid" id="grid"></div>
-</section>
+    <!-- Loading Overlay -->
+    <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#181512] transition-opacity duration-700">
+        <div class="loader-ring mb-4"></div>
+        <h2 class="text-2xl font-extrabold text-amber-400 tracking-wide">مكتبة الربيعي</h2>
+        <p class="text-sm text-stone-400 mt-1">جاري تجهيز البوث ثلاثي الأبعاد والمنتجات...</p>
+    </div>
 
-<section id="p2" class="hide">
-  <div class="stage"><video id="v" autoplay playsinline muted></video><canvas id="c"></canvas></div>
-  <div class="msg" id="st">اضغط على أي منتج في الشاشة لإضافة وسم يدوي، أو استخدم الذكاء الاصطناعي.</div>
-  <div class="bar g">
-    <button class="ib" id="cam" aria-label="الكاميرا"></button>
-    <button class="ib pr big" id="scan" aria-label="فحص"></button>
-    <button class="ib" id="auto" aria-label="تلقائي"></button>
-    <button class="ib" id="clr" aria-label="مسح"></button>
-  </div>
-  <div class="row"><input id="find" placeholder="ابحث عن منتج لتمييزه أمام الكاميرا..."></div>
-  <div class="chips" id="chips"></div>
-</section>
-</main>
+    <!-- 3D Viewport -->
+    <div id="canvas-container"></div>
 
-<nav class="nav g"><button class="ib on" id="t1" aria-label="المنتجات"></button><button class="ib" id="t2" aria-label="البث المباشر"></button><button class="ib" id="ai" aria-label="تفعيل الذكاء"></button></nav>
+    <!-- 3D Projected Floating Hotspots Layer -->
+    <div id="hotspots-layer" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
 
-<div class="modal" id="m"><div class="box g">
-  <video id="mv" autoplay playsinline muted></video><img id="mi" class="pv hide" alt="">
-  <div class="bar"><button class="ib pr big" id="shot"></button><button class="ib" id="fl" aria-label="صورة"></button><input type="file" accept="image/*" id="file" class="hide"><button class="ib dn" id="cl"></button></div>
-  <div class="msg" id="mm"></div>
-  <input id="fn" placeholder="اسم المنتج" class="hide" style="margin-bottom:8px">
-  <input id="fp" type="number" inputmode="numeric" placeholder="السعر التقريبي (دينار)" class="hide" style="margin-bottom:8px">
-  <div class="bar"><button class="ib sm" id="re"></button><button class="ib pr hide" id="sv"></button></div>
-</div></div>
+    <!-- Top Navigation Bar -->
+    <header class="fixed top-3 left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+        <!-- Brand Card -->
+        <div class="glass-panel rounded-2xl px-4 py-2.5 flex items-center gap-3 pointer-events-auto">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center text-stone-950 font-black text-lg shadow-md">
+                HRo
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-base sm:text-lg font-extrabold text-white leading-tight">مكتبة الربيعي</h1>
+                    <span class="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full font-bold">معرض 3D</span>
+                </div>
+                <p class="text-[11px] text-stone-300">القرطاسية والهدايا والألعاب • انقر على أي منتج للتفاصيل</p>
+            </div>
+        </div>
 
-<div class="modal" id="sm"><div class="box g">
-  <div class="msg">الذكاء الاصطناعي المجاني (Google Gemini). احصل على مفتاح مجاني من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--pr)">aistudio.google.com/apikey</a> وألصقه هنا. يُحفظ في جهازك فقط.</div>
-  <input id="sk" placeholder="مفتاح Gemini API" style="margin-bottom:8px" autocomplete="off">
-  <input id="smd" placeholder="اسم النموذج" style="margin-bottom:8px">
-  <div class="msg" id="sx"></div>
-  <div class="bar"><button class="ib pr" id="ssv"></button><button class="ib dn" id="scl"></button></div>
-</div></div>
+        <!-- Action Controls -->
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <!-- Toggle Interactive Photo Map -->
+            <button id="toggle-photo-map-btn" class="glass-panel hover:bg-amber-500/20 text-amber-300 border-amber-400/40 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition active:scale-95">
+                <i class="fa-solid fa-camera-retro text-amber-400"></i>
+                <span>عرض الصورة الواقعية 3D</span>
+            </button>
 
-<div class="modal" id="tm"><div class="box g">
-  <div class="msg">وسم منتج في هذه النقطة</div>
-  <select id="ts" style="margin-bottom:8px"></select>
-  <input id="tn" placeholder="اسم المنتج الجديد" style="margin-bottom:8px">
-  <input id="tp" type="number" inputmode="numeric" placeholder="السعر (دينار)" style="margin-bottom:8px">
-  <div class="bar"><button class="ib pr" id="tok"></button><button class="ib dn" id="tcl"></button></div>
-</div></div>
+            <!-- Toggle Hotspots Pins -->
+            <button id="toggle-pins-btn" title="إظهار/إخفاء نقاط التفاعل" class="glass-panel hover:bg-white/10 text-stone-200 px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition active:scale-95">
+                <i class="fa-solid fa-location-crosshairs text-emerald-400"></i>
+                <span class="hidden sm:inline">النقاط</span>
+            </button>
 
-<script>
-const $=s=>document.querySelector(s);
-const P={box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',live:'<rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><circle cx="12" cy="12" r="3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',ok:'<path d="M5 12l5 5 9-10"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',edit:'<path d="M4 20h4l11-11-4-4L4 16z"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/>',auto:'<path d="M20 12a8 8 0 11-3-6.2M20 4v5h-5"/>',eraser:'<path d="M4 16l9-9 6 6-6 6H8z"/><path d="M12 20h8"/>',redo:'<path d="M4 12a8 8 0 018-8 8 8 0 016 2.7M20 4v5h-5"/>'};
-const ic=n=>`<svg viewBox="0 0 24 24">${P[n]}</svg>`;
-const set=(id,n)=>$('#'+id).innerHTML=ic(n);
-[['add','cam'],['t1','box'],['t2','live'],['ai','spark'],['cam','live'],['scan','scan'],['auto','auto'],['clr','eraser'],['shot','cam'],['fl','img'],['cl','x'],['re','redo'],['sv','ok'],['tok','ok'],['tcl','x'],['ssv','ok'],['scl','x']].forEach(a=>set(...a));
-$('#fl').onclick=()=>$('#file').click();
+            <!-- Cart Button -->
+            <button id="open-cart-btn" class="glass-panel hover:bg-white/10 text-white px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 relative transition active:scale-95">
+                <i class="fa-solid fa-bag-shopping text-rose-400"></i>
+                <span class="hidden sm:inline">السلة</span>
+                <span id="cart-badge" class="bg-rose-500 text-white text-[11px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+            </button>
+        </div>
+    </header>
 
-const fmt=n=>(Math.round(+n)||0).toLocaleString('ar-IQ')+' د.ع';
-let items=[];try{items=JSON.parse(localStorage.getItem('inv')||'[]')}catch(e){}
-const save=()=>{try{localStorage.setItem('inv',JSON.stringify(items))}catch(e){alert('ذاكرة المتصفح ممتلئة')}};
+    <!-- Hover Tooltip for 3D Objects -->
+    <div id="hover-tooltip" class="fixed z-20 pointer-events-none hidden glass-panel px-3 py-1.5 rounded-xl text-xs font-bold text-amber-300 border border-amber-400/40 shadow-lg transform -translate-x-1/2 -translate-y-full -mt-3">
+        اسم المنتج
+    </div>
 
-/* ---------- AI (Gemini مجاني) ---------- */
-let K=localStorage.getItem('gk')||'',MD=localStorage.getItem('gm')||'gemini-flash-latest';
-function badge(t,ok){$('#aib').textContent=t;$('#aib').style.color=ok?'var(--pr)':'var(--mut)'}
-async function gem(parts){
-  if(!K)throw new Error('أدخل مفتاح Gemini المجاني من زر ✨');
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MD)}:generateContent?key=${encodeURIComponent(K)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:{temperature:.2}})});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error((j.error&&j.error.message)||('خطأ '+r.status));
-  return((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('');
-}
-async function ask(prompt,dataUrl){
-  const t=await gem([{text:prompt+'\nأعد JSON فقط بدون أي شرح.'},{inline_data:{mime_type:'image/jpeg',data:dataUrl.split(',')[1]}}]);
-  const m=t.match(/[\[{][\s\S]*[\]}]/);if(!m)throw new Error('رد غير مفهوم');return JSON.parse(m[0]);
-}
-function aiState(){badge(K?'الذكاء: Gemini مفعّل':'الذكاء: يدوي (أضف مفتاحاً ✨)',!!K);$('#ai').classList.toggle('on',!!K)}
-$('#ai').onclick=()=>{$('#sk').value=K;$('#smd').value=MD;$('#sx').textContent='';$('#sm').classList.add('on')};
-$('#scl').onclick=()=>$('#sm').classList.remove('on');
-$('#ssv').onclick=async()=>{
-  K=$('#sk').value.trim();MD=$('#smd').value.trim()||'gemini-flash-latest';
-  try{localStorage.setItem('gk',K);localStorage.setItem('gm',MD)}catch(e){}
-  aiState();if(!K){$('#sx').textContent='تم المسح. الوضع اليدوي فقط.';return}
-  $('#sx').textContent='جارٍ الاختبار...';
-  try{await gem([{text:'أجب بكلمة واحدة: جاهز'}]);$('#sx').textContent='يعمل ✓';setTimeout(()=>$('#sm').classList.remove('on'),700)}
-  catch(e){$('#sx').textContent='فشل: '+e.message}
-};
-aiState();
+    <!-- Interactive Booth Photo / Blueprint Map Modal (Click on Photo Areas to Fly 3D Camera) -->
+    <div id="photo-map-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-6">
+        <div class="glass-panel rounded-3xl max-w-4xl w-full overflow-hidden border border-amber-400/30 shadow-2xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-white/10">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-wand-magic-sparkles text-amber-400 text-lg"></i>
+                    <div>
+                        <h3 class="font-extrabold text-base sm:text-lg text-white">استكشف البوث الواقعي بالضغط على المنتجات</h3>
+                        <p class="text-xs text-stone-300">انقر على أي منتج في الصورة للانتقال إليه في المشهد 3D، أو ارفع صورتك لتطبيق العمق الواقعي</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="cursor-pointer bg-amber-400 hover:bg-amber-300 text-stone-950 font-extrabold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 transition shadow">
+                        <i class="fa-solid fa-upload"></i>
+                        <span>تطبيق صورتي الحقيقية</span>
+                        <input type="file" id="real-photo-upload" accept="image/*" class="hidden">
+                    </label>
+                    <button id="close-photo-map-btn" class="w-9 h-9 rounded-full bg-white/10 hover:bg-rose-500/80 text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
 
-/* ---------- camera helpers ---------- */
-function grab(src,w,h,max=800,crop){
-  const k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');
-  if(crop){const[x,y,cw,ch]=crop;c.width=Math.max(8,cw*k);c.height=Math.max(8,ch*k);c.getContext('2d').drawImage(src,x,y,cw,ch,0,0,c.width,c.height)}
-  else{c.width=w*k;c.height=h*k;c.getContext('2d').drawImage(src,0,0,c.width,c.height)}
-  return new Promise(r=>c.toBlob(b=>r({blob:b,url:c.toDataURL('image/jpeg',.7)}),'image/jpeg',.8));
-}
-async function open(v){const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}},audio:false});v.srcObject=s;await v.play().catch(()=>{});return s}
-const stop=s=>s&&s.getTracks().forEach(t=>t.stop());
+            <!-- Interactive Photorealistic 3D Parallax Booth Container -->
+            <div class="p-4 sm:p-5 bg-stone-950/80">
+                <div id="parallax-photo-stage" class="relative w-full aspect-[4/3] max-h-[64vh] mx-auto rounded-2xl overflow-hidden border-2 border-amber-400/40 shadow-2xl bg-[#1f1a16] transition-transform duration-200 ease-out" style="transform-style: preserve-3d;">
+                    <!-- Real Uploaded Photo Layer (Shown if user uploads or pre-rendered photorealistic canvas) -->
+                    <img id="uploaded-real-photo" class="hidden absolute inset-0 w-full h-full object-cover z-0" alt="بوث مكتبة الربيعي">
 
-/* ---------- tabs ---------- */
-function tab(n){$('#p1').classList.toggle('hide',n!=1);$('#p2').classList.toggle('hide',n!=2);$('#t1').classList.toggle('on',n==1);$('#t2').classList.toggle('on',n==2);if(n==2)startLive();else stopLive()}
-$('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);
+                    <!-- High-Detail Photorealistic Canvas Reconstruction (Default when no external file uploaded) -->
+                    <canvas id="photorealistic-booth-canvas" width="1200" height="900" class="w-full h-full object-cover"></canvas>
 
-/* ---------- products ---------- */
-function render(){
-  const q=$('#q').value.trim(),L=items.filter(i=>!q||i.name.includes(q));
-  $('#sum').textContent=`المنتجات: ${items.length} · مجرود: ${items.filter(i=>i.ok).length} · القيمة التقريبية: ${fmt(items.reduce((a,i)=>a+i.price*(i.qty||1),0))}`;
-  const g=$('#grid');g.innerHTML='';
-  L.forEach(i=>{
-    const d=document.createElement('div');d.className='card g';
-    const im=document.createElement('img');im.src=i.img;d.append(im);
-    const b=document.createElement('div');b.className='b';
-    const n=document.createElement('b');n.textContent=i.name;
-    const p=document.createElement('small');p.textContent=fmt(i.price)+' × '+(i.qty||1);
-    const st=document.createElement('div');st.className='ok';st.textContent=i.ok?'✓ مجرود':'';
-    const r=document.createElement('div');r.className='acts';
-    const mk=(ico,f,c='')=>{const x=document.createElement('button');x.className='ib sm '+c;x.innerHTML=ic(ico);x.onclick=f;return x};
-    r.append(mk('plus',()=>{i.qty=(i.qty||1)+1;save();render()}),mk('minus',()=>{i.qty=Math.max(1,(i.qty||1)-1);save();render()}),
-      mk('edit',()=>{const a=prompt('الاسم',i.name);if(a===null)return;const c=prompt('السعر (دينار)',i.price);i.name=a.trim()||i.name;if(c&&!isNaN(+c))i.price=+c;save();render()}),
-      mk('trash',()=>{if(confirm('حذف المنتج؟')){items=items.filter(x=>x!==i);save();render()}},'dn'));
-    b.append(n,p,st,r);d.append(b);g.append(d);
-  });
-}
-$('#q').oninput=render;
+                    <!-- Interactive Hotspots directly over the Booth Image -->
+                    <button onclick="selectProductFromPhoto(0)" style="top: 31%; left: 21%;" class="photo-hotspot absolute -translate-x-1/2 -translate-y-1/2 z-20 group">
+                        <span class="w-7 h-7 rounded-full bg-emerald-400 text-stone-950 font-black text-xs flex items-center justify-center border-2 border-white shadow-lg group-hover:scale-125 transition">1</span>
+                        <span class="hidden sm:block mt-1 bg-black/80 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">دمى الفضائيين وميكي</span>
+                    </button>
 
-let ms=null,cur=null;
-function mReset(){cur=null;$('#mi').classList.add('hide');$('#mv').classList.remove('hide');['fn','fp','sv'].forEach(x=>$('#'+x).classList.add('hide'));$('#shot').classList.remove('hide')}
-$('#add').onclick=async()=>{
-  $('#m').classList.add('on');mReset();$('#mm').textContent='وجّه الكاميرا نحو المنتج ثم اضغط التقاط.';
-  try{ms=await open($('#mv'))}catch(e){$('#mm').textContent='تعذّر تشغيل الكاميرا. استخدم زر الصورة لاختيار صورة من الجهاز.'}
-};
-$('#cl').onclick=()=>{stop(ms);ms=null;$('#m').classList.remove('on')};
-$('#re').onclick=async()=>{mReset();$('#mm').textContent='';if(!ms){try{ms=await open($('#mv'))}catch(e){}}};
-async function analyze(g){
-  cur={img:g.url};$('#mv').classList.add('hide');$('#mi').src=g.url;$('#mi').classList.remove('hide');$('#shot').classList.add('hide');
-  ['fn','fp','sv'].forEach(x=>$('#'+x).classList.remove('hide'));$('#fn').focus();
-  $('#mm').textContent='أدخل الاسم والسعر يدوياً، أو انتظر اقتراح الذكاء الاصطناعي...';
-  try{
-    const r=await ask('أنت نظام جرد لمحل في العراق. في الصورة منتج رئيسي واحد. أعد JSON فقط بالشكل {"name":"اسم المنتج بالعربية مع الماركة والحجم إن ظهرا","price":رقم سعر البيع التقريبي بالدينار العراقي}',g.url);
-    if(!$('#fn').value)$('#fn').value=r.name||'';if(!$('#fp').value)$('#fp').value=Math.round(+r.price)||'';
-    $('#mm').textContent='اقترح الذكاء الاسم والسعر. عدّلهما ثم احفظ.';badge('الذكاء: مفعّل ✓',true);
-  }catch(e){$('#mm').textContent='الوضع اليدوي: '+(e.message||'تعذّر التحليل')}
-}
-$('#shot').onclick=async()=>{const v=$('#mv');if(!v.videoWidth)return;analyze(await grab(v,v.videoWidth,v.videoHeight,640))};
-$('#file').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;const im=new Image();im.src=URL.createObjectURL(f);await im.decode();
-  stop(ms);ms=null;analyze(await grab(im,im.naturalWidth,im.naturalHeight,640));e.target.value='';
-};
-$('#sv').onclick=()=>{
-  const n=$('#fn').value.trim();if(!n||!cur)return;
-  items.unshift({id:Date.now(),name:n,price:+$('#fp').value||0,img:cur.img,qty:1,ok:false});save();render();$('#cl').onclick();
-};
+                    <button onclick="selectProductFromPhoto(2)" style="top: 56%; left: 20%;" class="photo-hotspot absolute -translate-x-1/2 -translate-y-1/2 z-20 group">
+                        <span class="w-7 h-7 rounded-full bg-amber-400 text-stone-950 font-black text-xs flex items-center justify-center border-2 border-white shadow-lg group-hover:scale-125 transition">2</span>
+                        <span class="hidden sm:block mt-1 bg-black/80 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">ستاند الميداليات الدوار</span>
+                    </button>
 
-/* ---------- live AR ---------- */
-let ls=null,dets=[],busy=false,timer=null,auto=false;
-const v=$('#v'),cv=$('#c'),cx=cv.getContext('2d');
-const norm=s=>String(s).replace(/\s+/g,'').toLowerCase();
-const match=n=>items.find(i=>norm(i.name)===norm(n))||items.find(i=>norm(i.name).includes(norm(n))||norm(n).includes(norm(i.name)));
-async function startLive(){
-  if(ls)return;
-  try{ls=await open(v);$('#cam').classList.add('on');$('#st').textContent='الكاميرا تعمل. المس أي منتج لوسمه يدوياً، أو اضغط زر الفحص للذكاء.';loop()}
-  catch(e){$('#st').textContent='تعذّر تشغيل الكاميرا. امنح المتصفح إذن الكاميرا.'}
-}
-function stopLive(){stop(ls);ls=null;v.srcObject=null;clearInterval(timer);$('#cam').classList.remove('on')}
-$('#cam').onclick=()=>ls?stopLive():startLive();
-$('#clr').onclick=()=>{dets=[];chips()};
-$('#auto').onclick=()=>{auto=!auto;$('#auto').classList.toggle('on',auto);clearInterval(timer);if(auto)timer=setInterval(scan,5000)};
-$('#scan').onclick=()=>scan();
-async function scan(){
-  if(busy||!ls||!v.videoWidth)return;busy=true;$('#st').textContent='الذكاء يحلل الكادر...';
-  try{
-    const fr=await grab(v,v.videoWidth,v.videoHeight,800);
-    const list=items.slice(0,60).map(i=>i.name).join('، ')||'(لا توجد)';
-    const r=await ask(`حدد كل المنتجات الظاهرة بوضوح في هذه الصورة (محل عراقي). لكل منتج أعد: name (إن طابق منتجاً من القائمة فاستخدم اسمه حرفياً وإلا اسماً عربياً جديداً)، price (سعر تقريبي بالدينار العراقي، رقم)، box = [x,y,w,h] كنسب بين 0 و1 من أبعاد الصورة. القائمة: ${list}. أعد مصفوفة JSON فقط.`,fr.url);
-    const arr=(Array.isArray(r)?r:r.items||[]).filter(d=>d&&d.name&&Array.isArray(d.box)&&d.box.length==4).map(d=>{const m=match(d.name);return{name:m?m.name:String(d.name),price:m?m.price:+d.price||0,box:d.box.map(Number),m}});
-    dets=dets.filter(d=>d.man).concat(arr);badge('الذكاء: مفعّل ✓',true);
-    $('#st').textContent=arr.length?`وجد الذكاء ${arr.length} منتج.`:'لم يجد الذكاء منتجات. جرّب الوسم اليدوي بلمس المنتج.';chips();
-  }catch(e){$('#st').textContent='الذكاء: '+(e.message||e.code||'تعذّر الفحص')+' — استخدم الوسم اليدوي.'}
-  busy=false;
-}
-function chips(){
-  const c=$('#chips');c.innerHTML='';
-  dets.forEach(d=>{
-    const e=document.createElement('div');e.className='chip g';
-    const t=document.createElement('span');t.textContent=`${d.name} — ${fmt(d.price)}`;
-    const b=document.createElement('button');b.className='ib sm'+(d.m&&d.m.ok?' on':'');b.innerHTML=ic('ok');b.setAttribute('aria-label','مجرود');
-    b.onclick=async()=>{
-      if(d.m)d.m.ok=true;else{const x=await addCat(d);d.m=x;x.ok=true}
-      save();render();chips();
-    };
-    e.append(t,b);c.append(e);
-  });
-}
-async function addCat(d){
-  const[x,y,w,h]=d.box,W=v.videoWidth,H=v.videoHeight;
-  const g=await grab(v,W,H,320,[Math.max(0,x*W),Math.max(0,y*H),Math.max(8,Math.min(w*W,W)),Math.max(8,Math.min(h*H,H))]);
-  const m={id:Date.now(),name:d.name,price:d.price,img:g.url,qty:1,ok:false};items.unshift(m);return m;
-}
-/* وسم يدوي بلمس الشاشة */
-let pt=null;
-cv.onclick=e=>{
-  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-  const hit=dets.find(d=>x>=d.box[0]&&x<=d.box[0]+d.box[2]&&y>=d.box[1]&&y<=d.box[1]+d.box[3]);
-  if(hit){if(confirm('حذف هذا الوسم؟')){dets=dets.filter(d=>d!==hit);chips()}return}
-  pt={x,y};const s=$('#ts');s.innerHTML='';
-  const o0=new Option('— منتج جديد —','');s.add(o0);items.forEach(i=>s.add(new Option(i.name+' · '+fmt(i.price),i.id)));
-  $('#tn').value='';$('#tp').value='';$('#tn').classList.remove('hide');$('#tp').classList.remove('hide');$('#tm').classList.add('on');
-};
-$('#ts').onchange=()=>{const n=!$('#ts').value;$('#tn').classList.toggle('hide',!n);$('#tp').classList.toggle('hide',!n)};
-$('#tcl').onclick=()=>$('#tm').classList.remove('on');
-$('#tok').onclick=async()=>{
-  if(!pt)return;const box=[Math.max(0,pt.x-.1),Math.max(0,pt.y-.1),.2,.2];let d;
-  const id=$('#ts').value;
-  if(id){const m=items.find(i=>String(i.id)===id);d={name:m.name,price:m.price,box,m,man:1}}
-  else{const n=$('#tn').value.trim();if(!n)return;d={name:n,price:+$('#tp').value||0,box,man:1};d.m=await addCat(d);save();render()}
-  dets.push(d);chips();$('#tm').classList.remove('on');
-};
-function loop(){
-  if(!ls)return;
-  const W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight;cx.clearRect(0,0,W,H);
-  const q=norm($('#find').value||''),pulse=(Math.sin(Date.now()/200)+1)/2;
-  cx.font='bold 14px system-ui,Tahoma,Arial';cx.textBaseline='middle';
-  dets.forEach((d,i)=>{
-    const[x,y,w,h]=d.box,bx=x*W,by=y*H,bw=w*W,bh=h*H,hit=q&&norm(d.name).includes(q),dim=q&&!hit;
-    const col=hit?'#fbbf24':(d.man?'#a78bfa':'#5eead4');
-    cx.globalAlpha=dim?.25:1;cx.strokeStyle=col;cx.lineWidth=hit?3+pulse*3:2;
-    cx.beginPath();cx.roundRect(bx,by,bw,bh,10);cx.stroke();
-    const t=`${d.name} · ${fmt(d.price)}`,tw=cx.measureText(t).width+20,th=28;
-    const lx=Math.min(Math.max(4,bx+bw/2-tw/2),W-tw-4);let ly=by-36-(i%2)*32;if(ly<4)ly=Math.min(H-th-4,by+bh+10+(i%2)*32);
-    const ax=bx+bw/2,ay=ly<by?by:by+bh;
-    cx.beginPath();cx.moveTo(ax,ay);cx.lineTo(lx+tw/2,ly+th/2);cx.stroke();
-    cx.fillStyle='rgba(255,255,255,.2)';cx.beginPath();cx.roundRect(lx,ly,tw,th,14);cx.fill();cx.stroke();
-    cx.fillStyle='#fff';cx.textAlign='center';cx.fillText(t,lx+tw/2,ly+th/2);
-    cx.beginPath();cx.arc(ax,ay,4,0,7);cx.fillStyle=col;cx.fill();
-  });
-  cx.globalAlpha=1;requestAnimationFrame(loop);
-}
-render();
-</script>
+                    <button onclick="selectProductFromPhoto(3)" style="top: 39%; left: 53%;" class="photo-hotspot absolute -translate-x-1/2 -translate-y-1/2 z-20 group">
+                        <span class="w-7 h-7 rounded-full bg-amber-400 text-stone-950 font-black text-xs flex items-center justify-center border-2 border-white shadow-lg group-hover:scale-125 transition">3</span>
+                        <span class="hidden sm:block mt-1 bg-black/80 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">ألعاب التركيب والقلعة</span>
+                    </button>
+
+                    <button onclick="selectProductFromPhoto(4)" style="top: 52%; left: 38%;" class="photo-hotspot absolute -translate-x-1/2 -translate-y-1/2 z-20 group">
+                        <span class="w-7 h-7 rounded-full bg-pink-400 text-stone-950 font-black text-xs flex items-center justify-center border-2 border-white shadow-lg group-hover:scale-125 transition">4</span>
+                        <span class="hidden sm:block mt-1 bg-black/80 text-pink-300 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">هيلو كيتي وماي ميلودي</span>
+                    </button>
+
+                    <button onclick="selectProductFromPhoto(7)" style="top: 37%; left: 75%;" class="photo-hotspot absolute -translate-x-1/2 -translate-y-1/2 z-20 group">
+                        <span class="w-7 h-7 rounded-full bg-rose-500 text-white font-black text-xs flex items-center justify-center border-2 border-white shadow-lg group-hover:scale-125 transition">5</span>
+                        <span class="hidden sm:block mt-1 bg-black/80 text-rose-300 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">حقائب الظهر العصرية</span>
+                    </button>
+
+                    <button onclick="selectProductFromPhoto(8)" style="top: 52%; left: 71%;" class="photo-hotspot absolute -translate-x-1/2 -translate-y-1/2 z-20 group">
+                        <span class="w-7 h-7 rounded-full bg-red-500 text-white font-black text-xs flex items-center justify-center border-2 border-white shadow-lg group-hover:scale-125 transition">6</span>
+                        <span class="hidden sm:block mt-1 bg-black/80 text-red-300 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">علب الهدايا الحمراء</span>
+                    </button>
+
+                    <button onclick="selectProductFromPhoto(9)" style="top: 63%; left: 71%;" class="photo-hotspot absolute -translate-x-1/2 -translate-y-1/2 z-20 group">
+                        <span class="w-7 h-7 rounded-full bg-purple-400 text-stone-950 font-black text-xs flex items-center justify-center border-2 border-white shadow-lg group-hover:scale-125 transition">7</span>
+                        <span class="hidden sm:block mt-1 bg-black/80 text-purple-300 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">دفاتر الملاحظات</span>
+                    </button>
+
+                    <button onclick="selectProductFromPhoto(10)" style="top: 81%; left: 80%;" class="photo-hotspot absolute -translate-x-1/2 -translate-y-1/2 z-20 group">
+                        <span class="w-7 h-7 rounded-full bg-sky-400 text-stone-950 font-black text-xs flex items-center justify-center border-2 border-white shadow-lg group-hover:scale-125 transition">8</span>
+                        <span class="hidden sm:block mt-1 bg-black/80 text-sky-300 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">سلة الكرات الرياضية</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Showcase Drawer / Modal (Slide-up on mobile, Side Card on desktop) -->
+    <aside id="product-drawer" class="fixed bottom-20 sm:bottom-auto sm:top-20 left-3 right-3 sm:left-4 sm:right-auto sm:w-96 z-30 glass-panel rounded-3xl p-4 sm:p-5 border border-amber-400/35 shadow-2xl transform translate-y-[130%] sm:translate-y-0 sm:-translate-x-[120%] transition-transform duration-300 ease-out">
+        <!-- Header & Close -->
+        <div class="flex items-start justify-between gap-2 pb-3 border-b border-white/10">
+            <div>
+                <span id="prod-category" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 mb-1">
+                    قسم الألعاب
+                </span>
+                <h2 id="prod-title" class="text-lg sm:text-xl font-extrabold text-white leading-snug">
+                    اسم المنتج
+                </h2>
+            </div>
+            <button id="close-drawer-btn" class="w-8 h-8 rounded-full bg-white/10 hover:bg-rose-500 text-white flex items-center justify-center shrink-0 transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Product Visual Preview Card -->
+        <div class="my-3.5 relative rounded-2xl bg-gradient-to-br from-stone-800/90 to-stone-900/90 border border-white/10 p-4 flex items-center justify-between overflow-hidden">
+            <div class="z-10">
+                <p class="text-xs text-stone-400 mb-0.5">السعر في المعرض</p>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="prod-price" class="text-2xl font-black text-amber-400">15,000</span>
+                    <span class="text-xs font-bold text-amber-200">د.ع</span>
+                </div>
+                <div class="mt-2 flex items-center gap-1.5 text-[11px] text-emerald-400 font-bold">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span id="prod-stock">متوفر في البوث</span>
+                </div>
+            </div>
+            <div id="prod-emoji-badge" class="w-20 h-20 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-4xl shadow-inner">
+                🧸
+            </div>
+        </div>
+
+        <!-- Description -->
+        <p id="prod-desc" class="text-xs sm:text-sm text-stone-300 leading-relaxed mb-4">
+            وصف تفصيلي للمنتج المعروض داخل بوث مكتبة الربيعي.
+        </p>
+
+        <!-- Product Counter & Prev/Next Navigation -->
+        <div class="flex items-center justify-between gap-2 mb-3 bg-black/30 p-1.5 rounded-2xl border border-white/5">
+            <button id="prev-prod-btn" class="flex-1 py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
+                <i class="fa-solid fa-chevron-right"></i>
+                <span>السابق</span>
+            </button>
+            <span id="prod-index-indicator" class="text-xs font-extrabold text-amber-300 px-2">
+                1 / 12
+            </span>
+            <button id="next-prod-btn" class="flex-1 py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
+                <span>التالي</span>
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+        </div>
+
+        <!-- Add to Cart / Order Action -->
+        <button id="add-to-cart-btn" class="w-full py-3 rounded-2xl bg-gradient-to-l from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-stone-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition active:scale-98">
+            <i class="fa-solid fa-cart-plus"></i>
+            <span>إضافة إلى قائمة المشتريات</span>
+        </button>
+    </aside>
+
+    <!-- Shopping Cart / Inquiry Modal -->
+    <div id="cart-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-5 border border-white/15 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-white/10">
+                <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-bag-shopping text-rose-400"></i>
+                    <span>سلة مشتريات مكتبة الربيعي</span>
+                </h3>
+                <button id="close-cart-btn" class="w-8 h-8 rounded-full bg-white/10 hover:bg-rose-500 text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="cart-items-list" class="my-4 max-h-60 overflow-y-auto space-y-2.5 pr-1">
+                <!-- Populated dynamically -->
+            </div>
+
+            <div class="pt-3 border-t border-white/10 flex items-center justify-between mb-4">
+                <span class="text-sm text-stone-300 font-bold">المجموع التقديري:</span>
+                <span id="cart-total-price" class="text-xl font-black text-amber-400">0 د.ع</span>
+            </div>
+
+            <div class="flex gap-2">
+                <button id="clear-cart-btn" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-stone-300 text-xs font-bold transition">
+                    إفراغ
+                </button>
+                <button id="confirm-order-btn" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-extrabold text-sm flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-check-double"></i>
+                    <span>تأكيد الطلب من البوث</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification (No alert() used) -->
+    <div id="toast-msg" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300 glass-panel border-emerald-400/50 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-emerald-300 flex items-center gap-2 shadow-xl">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-text">تمت الإضافة بنجاح</span>
+    </div>
+
+    <!-- Bottom Camera Navigation Bar -->
+    <nav class="fixed bottom-3 left-3 right-3 z-30 flex justify-center pointer-events-none">
+        <div class="glass-panel rounded-2xl p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full pointer-events-auto">
+            <button data-zone="overview" class="zone-nav-btn active bg-amber-400 text-stone-950 px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-store"></i>
+                <span>واجهة البوث</span>
+            </button>
+            <button data-zone="rack" class="zone-nav-btn text-stone-200 hover:bg-white/10 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-key"></i>
+                <span>الميداليات والدمى</span>
+            </button>
+            <button data-zone="shelves" class="zone-nav-btn text-stone-200 hover:bg-white/10 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-chess-rook"></i>
+                <span>الرفوف الذهبية</span>
+            </button>
+            <button data-zone="rightWall" class="zone-nav-btn text-stone-200 hover:bg-white/10 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-briefcase"></i>
+                <span>الحقائب والقرطاسية</span>
+            </button>
+            <button data-zone="balls" class="zone-nav-btn text-stone-200 hover:bg-white/10 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-futbol"></i>
+                <span>سلة الكرات</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. PRODUCT CATALOG & CAMERA ZONES DATA (مكتبة الربيعي - Al-Rubeiy Library)
+         * ============================================================================
+         */
+        const CAMERA_ZONES = {
+            overview: {
+                name: 'واجهة البوث الكاملة',
+                camPos: { x: 0, y: 1.75, z: 4.5 },
+                target: { x: 0, y: 1.45, z: -0.5 }
+            },
+            rack: {
+                name: 'ستاند الميداليات والدمى',
+                camPos: { x: -0.25, y: 1.55, z: 1.75 },
+                target: { x: -1.18, y: 1.35, z: 0.45 }
+            },
+            shelves: {
+                name: 'الرفوف الذهبية والألعاب',
+                camPos: { x: 0, y: 1.5, z: 0.65 },
+                target: { x: 0, y: 1.35, z: -1.55 }
+            },
+            rightWall: {
+                name: 'ركن الحقائب والهدايا والدفاتر',
+                camPos: { x: 0.15, y: 1.65, z: 1.25 },
+                target: { x: 1.35, y: 1.55, z: -0.25 }
+            },
+            balls: {
+                name: 'سلة الكرات الرياضية',
+                camPos: { x: 0.45, y: 1.15, z: 2.35 },
+                target: { x: 1.12, y: 0.48, z: 1.18 }
+            }
+        };
+
+        const PRODUCTS = [
+            {
+                id: 'alien-plush',
+                title: 'دمية الفضائي الأخضر (Toy Story Alien)',
+                category: 'ستاند الدمى والميداليات',
+                price: 12000,
+                stock: 'متوفر (قطع محدودة)',
+                emoji: '👽',
+                zone: 'rack',
+                camPos: { x: -0.35, y: 2.05, z: 1.45 },
+                target: { x: -1.32, y: 2.15, z: 0.25 },
+                meshPos: { x: -1.32, y: 2.15, z: 0.25 },
+                desc: 'دمية قطنية ناعمة لشخصية الكائن الفضائي بثلاث عيون، معلقة في أعلى الستاند الشبكي لركن الهدايا.'
+            },
+            {
+                id: 'powerpuff-plush',
+                title: 'دمى فتيات القوة (Powerpuff Plush)',
+                category: 'ستاند الدمى والميداليات',
+                price: 10000,
+                stock: 'متوفر بجميع الشخصيات',
+                emoji: '🎀',
+                zone: 'rack',
+                camPos: { x: -0.35, y: 1.85, z: 1.45 },
+                target: { x: -1.32, y: 1.88, z: 0.25 },
+                meshPos: { x: -1.32, y: 1.88, z: 0.25 },
+                desc: 'مجموعة دمى شخصيات فتيات القوة بتفاصيل مطرزة وخامة مخملية عالية الجودة.'
+            },
+            {
+                id: 'keychains-carousel',
+                title: 'ميداليات وتعليقات حقائب (3D Charms)',
+                category: 'ستاند الميداليات والدمى',
+                price: 3500,
+                stock: 'أكثر من 80 موديل متنوع',
+                emoji: '🔑',
+                zone: 'rack',
+                camPos: { x: -0.22, y: 1.35, z: 1.75 },
+                target: { x: -1.05, y: 1.25, z: 0.65 },
+                meshPos: { x: -1.05, y: 1.25, z: 0.65 },
+                desc: 'تشكيلة واسعة من الميداليات المطاطية والمعدنية للشخصيات الكرتونية والأنمي على الستاند الدوار.'
+            },
+            {
+                id: 'building-blocks',
+                title: 'مجموعات تركيب وبناء (Architecture & Cars)',
+                category: 'الرفوف الذهبية والألعاب',
+                price: 28000,
+                stock: 'متوفر في الرف العلوي',
+                emoji: '🏰',
+                zone: 'shelves',
+                camPos: { x: 0.15, y: 1.95, z: 0.35 },
+                target: { x: 0.35, y: 2.02, z: -1.62 },
+                meshPos: { x: 0.35, y: 2.02, z: -1.62 },
+                desc: 'علب تركيب مكعبات احترافية لتصميم المعالم المعمارية والسيارات الرياضية لتنمية الذكاء والإبداع.'
+            },
+            {
+                id: 'hello-kitty-plush',
+                title: 'دمية هيلو كيتي والباندا (Hello Kitty & Panda)',
+                category: 'الرفوف الذهبية والألعاب',
+                price: 16000,
+                stock: 'متوفر',
+                emoji: '🐱',
+                zone: 'shelves',
+                camPos: { x: -0.25, y: 1.48, z: 0.35 },
+                target: { x: -0.58, y: 1.42, z: -1.62 },
+                meshPos: { x: -0.58, y: 1.42, z: -1.62 },
+                desc: 'دمى سانريو الأصلية الناعمة بتصميم هيلو كيتي الكلاسيكي والباندا اللطيف.'
+            },
+            {
+                id: 'my-melody-bag',
+                title: 'حقيبة ماي ميلودي الفرو (My Melody Plush Bag)',
+                category: 'الرفوف الذهبية والألعاب',
+                price: 18500,
+                stock: 'متوفر باللون الوردي والبني',
+                emoji: '🐰',
+                zone: 'shelves',
+                camPos: { x: -0.2, y: 0.95, z: 0.45 },
+                target: { x: -0.52, y: 0.62, z: -1.62 },
+                meshPos: { x: -0.52, y: 0.62, z: -1.62 },
+                desc: 'حقيبة يد وكتف بتصميم شخصية My Melody من الفرو الناعم مع فيونكة أنيقة.'
+            },
+            {
+                id: 'sanrio-blind-boxes',
+                title: 'صناديق مفاجآت ومجسمات سانريو',
+                category: 'الرفوف الذهبية والألعاب',
+                price: 8000,
+                stock: 'متوفر',
+                emoji: '🎁',
+                zone: 'shelves',
+                camPos: { x: 0.25, y: 1.25, z: 0.35 },
+                target: { x: 0.48, y: 1.12, z: -1.62 },
+                meshPos: { x: 0.48, y: 1.12, z: -1.62 },
+                desc: 'علب مجسمات مصغرة قابلة للتحصيل لشخصيات كيرومي وسينامورول وهيلو كيتي.'
+            },
+            {
+                id: 'laptop-backpack-taupe',
+                title: 'حقيبة ظهر عملية مقاومة للماء (بيج / عنابي / أسود)',
+                category: 'ركن الحقائب والقرطاسية',
+                price: 35000,
+                stock: 'متوفر بـ 3 ألوان',
+                emoji: '🎒',
+                zone: 'rightWall',
+                camPos: { x: 0.25, y: 2.05, z: 0.95 },
+                target: { x: 1.42, y: 2.08, z: -0.15 },
+                meshPos: { x: 1.42, y: 2.08, z: -0.15 },
+                desc: 'حقيبة ظهر عصرية متعددة الجيوب مبطنة لحماية اللابتوب والكتب الدراسية، متوفرة بالبيج والعنابي والأسود.'
+            },
+            {
+                id: 'red-gift-boxes',
+                title: 'علب هدايا ومنظمات مجوهرات فاخرة (أحمر ملكي)',
+                category: 'ركن الحقائب والقرطاسية',
+                price: 14000,
+                stock: 'متوفر بأحجام متعددة',
+                emoji: '❣️',
+                zone: 'rightWall',
+                camPos: { x: 0.25, y: 1.52, z: 0.95 },
+                target: { x: 1.42, y: 1.48, z: -0.25 },
+                meshPos: { x: 1.42, y: 1.48, z: -0.25 },
+                desc: 'صناديق تقديم الهدايا والساعات والإكسسوارات بتغليف مخملي أحمر فاخر مع منظمات أكريليك شفافة.'
+            },
+            {
+                id: 'pastel-notebooks',
+                title: 'دفاتر ومخططات دراسية (Pastel Planners)',
+                category: 'ركن الحقائب والقرطاسية',
+                price: 4500,
+                stock: 'متوفر بتصاميم متعددة',
+                emoji: '📓',
+                zone: 'rightWall',
+                camPos: { x: 0.25, y: 1.12, z: 0.95 },
+                target: { x: 1.42, y: 0.98, z: -0.15 },
+                meshPos: { x: 1.42, y: 0.98, z: -0.15 },
+                desc: 'مجموعة دفاتر سلك ومفكرات يومية بأغلفة باستيل وردية وبنفسجية وورق ناعم عالي الجودة.'
+            },
+            {
+                id: 'foam-sports-balls',
+                title: 'كرات إسفنجية رياضية ملونة للأطفال',
+                category: 'سلة الكرات الرياضية',
+                price: 5000,
+                stock: 'متوفر بجميع الألوان',
+                emoji: '⚽',
+                zone: 'balls',
+                camPos: { x: 0.45, y: 1.15, z: 2.35 },
+                target: { x: 1.12, y: 0.48, z: 1.18 },
+                meshPos: { x: 1.12, y: 0.48, z: 1.18 },
+                desc: 'كرات فوم طرية وآمنة للعب الداخلي بتصاميم كرة القدم وكرة السلة بألوان زاهية (أصفر، أزرق، أبيض).'
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * 2. APPLICATION STATE
+         * ============================================================================
+         */
+        let currentProductIndex = 0;
+        let cart = [];
+        let showHotspots = true;
+        let isDrawerOpen = false;
+
+        // Procedural Texture Generators (High-Resolution PBR Maps for Photorealism)
+        function createSignboardTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024;
+            canvas.height = 420;
+            const ctx = canvas.getContext('2d');
+
+            // Scalloped plaque background matching the exact photo
+            ctx.fillStyle = '#f5f4f0';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Subtle warm vignette
+            const grad = ctx.createRadialGradient(512, 210, 80, 512, 210, 520);
+            grad.addColorStop(0, 'rgba(255,255,255,0)');
+            grad.addColorStop(1, 'rgba(180,160,130,0.18)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // HRo Monogram Logo (Exact Blue & Red emblem from photo)
+            ctx.fillStyle = '#1e3a8a';
+            ctx.font = '900 135px Georgia, serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('HR', 480, 195);
+
+            // Red ring 'o' attached to R
+            ctx.beginPath();
+            ctx.arc(592, 180, 32, 0, Math.PI * 2);
+            ctx.lineWidth = 11;
+            ctx.strokeStyle = '#dc2626';
+            ctx.stroke();
+
+            // Arabic Brand Name: مكتبة الربيعي
+            ctx.fillStyle = '#1f2937';
+            ctx.font = '900 58px Cairo, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText('مكتبة الربيعي', 915, 295);
+
+            // English Brand Name: AL-RUBEIY LIBRARY
+            ctx.fillStyle = '#1e3a8a';
+            ctx.font = '800 36px Arial, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('AL-RUBEIY LIBRARY', 105, 292);
+
+            // Subtitle
+            ctx.fillStyle = '#4b5563';
+            ctx.font = '700 20px Arial, sans-serif';
+            ctx.fillText('STATIONERY AND OFFICE SUPPLIES', 105, 328);
+            ctx.textAlign = 'right';
+            ctx.fillText('للقرطاسية والهدايا والمستلزمات المكتبية', 915, 330);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.encoding = THREE.sRGBEncoding;
+            tex.anisotropy = 8;
+            return tex;
+        }
+
+        function createCarpetTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#685f56';
+            ctx.fillRect(0, 0, 512, 512);
+
+            for (let i = 0; i < 36000; i++) {
+                const x = Math.random() * 512;
+                const y = Math.random() * 512;
+                const shade = Math.random();
+                ctx.fillStyle = shade > 0.65 ? '#857b70' : (shade > 0.35 ? '#4f4840' : '#968b7f');
+                ctx.fillRect(x, y, 2, 3);
+            }
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(10, 10);
+            tex.anisotropy = 8;
+            return tex;
+        }
+
+        function createPlasterWallTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#d2bc98';
+            ctx.fillRect(0, 0, 512, 512);
+            for (let i = 0; i < 15000; i++) {
+                const x = Math.random() * 512;
+                const y = Math.random() * 512;
+                ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,250,240,0.06)' : 'rgba(90,70,45,0.06)';
+                ctx.fillRect(x, y, 3, 3);
+            }
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(4, 4);
+            return tex;
+        }
+
+        function createCarpetTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#6b6259';
+            ctx.fillRect(0, 0, 512, 512);
+
+            for (let i = 0; i < 18000; i++) {
+                const x = Math.random() * 512;
+                const y = Math.random() * 512;
+                const shade = Math.random();
+                ctx.fillStyle = shade > 0.6 ? '#7d7368' : (shade > 0.3 ? '#574f47' : '#8c8175');
+                ctx.fillRect(x, y, 2, 2);
+            }
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(8, 8);
+            return tex;
+        }
+
+        function createProductBoxTexture(bgColor, accentColor, labelText) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, 256, 256);
+
+            // Decorative window/frame on box
+            ctx.fillStyle = accentColor;
+            ctx.fillRect(20, 20, 216, 135);
+
+            // Cute graphic shapes inside box window
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(128, 88, 42, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = bgColor;
+            ctx.beginPath();
+            ctx.arc(114, 82, 6, 0, Math.PI * 2);
+            ctx.arc(142, 82, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Label bar at bottom
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.fillRect(20, 175, 216, 55);
+            ctx.fillStyle = '#1e293b';
+            ctx.font = 'bold 24px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(labelText, 128, 210);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.encoding = THREE.sRGBEncoding;
+            return tex;
+        }
+
+        /**
+         * ============================================================================
+         * 4. LIGHTING SETUP (Warm Booth LED Underglow + Mall Ambient)
+         * ============================================================================
+         */
+        const hemiLight = new THREE.HemisphereLight(0xfff5e4, 0x3b332b, 0.85);
+        scene.add(hemiLight);
+
+        // Front-top warm LED strip glow (matches the golden glow under the wavy cream roof!)
+        const frontWarmLight = new THREE.PointLight(0xffcf70, 1.35, 8);
+        frontWarmLight.position.set(0, 2.55, 1.55);
+        frontWarmLight.castShadow = true;
+        frontWarmLight.shadow.mapSize.width = 1024;
+        frontWarmLight.shadow.mapSize.height = 1024;
+        scene.add(frontWarmLight);
+
+        // Interior booth ceiling light
+        const interiorLight = new THREE.PointLight(0xffe8b8, 1.15, 7);
+        interiorLight.position.set(0, 2.45, -0.4);
+        scene.add(interiorLight);
+
+        // Soft front fill light so entrance colors pop
+        const dirLight = new THREE.DirectionalLight(0xfffaf0, 0.65);
+        dirLight.position.set(2, 4, 5);
+        scene.add(dirLight);
+        // 5.1 Carpeted Floor with Realistic Bump & Roughness
+        const carpetTex = createCarpetTexture();
+        const floorMat = new THREE.MeshStandardMaterial({
+            map: carpetTex,
+            bumpMap: carpetTex,
+            bumpScale: 0.015,
+            roughness: 0.94,
+            metalness: 0.02
+        });
+        const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), floorMat);
+        floorMesh.rotation.x = -Math.PI / 2;
+        floorMesh.receiveShadow = true;
+        boothGroup.add(floorMesh);
+
+        // 5.2 Warm Beige Textured Plaster Walls (Left, Right, Back)
+        const wallTex = createPlasterWallTexture();
+        const wallMat = new THREE.MeshStandardMaterial({
+            map: wallTex,
+            bumpMap: wallTex,
+            bumpScale: 0.008,
+            roughness: 0.82,
+            metalness: 0.04
+        });
+        const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), floorMat);
+        floorMesh.rotation.x = -Math.PI / 2;
+        floorMesh.receiveShadow = true;
+        boothGroup.add(floorMesh);
+
+        // 5.2 Warm Beige Booth Walls (Left, Right, Back)
+        const wallMat = new THREE.MeshStandardMaterial({
+            color: 0xd4be9c,
+            roughness: 0.78,
+            metalness: 0.05
+        });
+
+        // Booth Dimensions: Width = 3.2m (-1.6 to 1.6), Depth = 3.6m (-1.8 to 1.8), Height = 2.75m
+        const backWall = new THREE.Mesh(new THREE.BoxGeometry(3.3, 2.75, 0.12), wallMat);
+        backWall.position.set(0, 1.375, -1.85);
+        backWall.receiveShadow = true;
+        boothGroup.add(backWall);
+
+        const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.75, 3.65), wallMat);
+        leftWall.position.set(-1.65, 1.375, 0);
+        leftWall.receiveShadow = true;
+        boothGroup.add(leftWall);
+
+        const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.75, 3.65), wallMat);
+        rightWall.position.set(1.65, 1.375, 0);
+        rightWall.receiveShadow = true;
+        boothGroup.add(rightWall);
+
+        // Top Entrance Header Beam
+        const headerBeam = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.48, 0.28), wallMat);
+        headerBeam.position.set(0, 2.68, 1.78);
+        boothGroup.add(headerBeam);
+
+        // 5.3 Pastel Striped Columns (Left & Right Entrance Posts)
+        const stripeColors = [0x89cfc7, 0xe8d5b7, 0xb8333a, 0xf2b5b8, 0x89cfc7];
+        function createStripedColumn(xPos) {
+            const colGroup = new THREE.Group();
+            stripeColors.forEach((col, idx) => {
+                const tubeMat = new THREE.MeshStandardMaterial({
+                    color: col,
+                    roughness: 0.35,
+                    metalness: 0.1
+                });
+                const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 2.95, 16), tubeMat);
+                const offset = (idx - 2) * 0.068;
+                tube.position.set(offset, 1.475, Math.abs(offset) * -0.15);
+                tube.castShadow = true;
+                colGroup.add(tube);
+            });
+            colGroup.position.set(xPos, 0, 1.82);
+            return colGroup;
+        }
+        boothGroup.add(createStripedColumn(-1.72));
+        boothGroup.add(createStripedColumn(1.72));
+
+        // 5.4 Wavy Cream Melting Roof Trim (ExtrudeGeometry)
+        const waveShape = new THREE.Shape();
+        waveShape.moveTo(-1.95, 0.42);
+        waveShape.lineTo(1.95, 0.42);
+        waveShape.lineTo(1.95, 0.08);
+        // Bottom dripping cream wave curve
+        waveShape.bezierCurveTo(1.65, -0.12, 1.45, 0.18, 1.15, 0.05);
+        waveShape.bezierCurveTo(0.85, -0.08, 0.65, 0.16, 0.35, -0.14);
+        waveShape.bezierCurveTo(0.12, -0.22, -0.05, 0.18, -0.35, 0.08);
+        waveShape.bezierCurveTo(-0.65, -0.04, -0.85, 0.22, -1.18, -0.08);
+        waveShape.bezierCurveTo(-1.45, -0.18, -1.72, 0.14, -1.95, 0.05);
+        waveShape.closePath();
+
+        const waveExtrude = new THREE.ExtrudeGeometry(waveShape, {
+            depth: 0.22,
+            bevelEnabled: true,
+            bevelSegments: 4,
+            steps: 1,
+            bevelSize: 0.025,
+        // 5.5 Hanging Scalloped Wooden Signboard: "HRo - مكتبة الربيعي"
+        const signGroup = new THREE.Group();
+        const plaqueShape = new THREE.Shape();
+        const pw = 0.62, ph = 0.24;
+        plaqueShape.moveTo(-pw + 0.08, ph);
+        plaqueShape.quadraticCurveTo(0, ph + 0.04, pw - 0.08, ph);
+        plaqueShape.quadraticCurveTo(pw, ph, pw, ph - 0.06);
+        plaqueShape.quadraticCurveTo(pw - 0.03, 0, pw, -ph + 0.06);
+        plaqueShape.quadraticCurveTo(pw, -ph, pw - 0.08, -ph);
+        plaqueShape.quadraticCurveTo(0, -ph - 0.04, -pw + 0.08, -ph);
+        plaqueShape.quadraticCurveTo(-pw, -ph, -pw, -ph + 0.06);
+        plaqueShape.quadraticCurveTo(-pw + 0.03, 0, -pw, ph - 0.06);
+        plaqueShape.quadraticCurveTo(-pw, ph, -pw + 0.08, ph);
+
+        const woodFrameGeo = new THREE.ExtrudeGeometry(plaqueShape, {
+            depth: 0.035,
+            bevelEnabled: true,
+            bevelSegments: 3,
+            bevelSize: 0.012,
+            bevelThickness: 0.012
+        });
+        const woodFrame = new THREE.Mesh(
+            woodFrameGeo,
+            new THREE.MeshStandardMaterial({ color: 0x8f663d, roughness: 0.52, metalness: 0.08 })
+        );
+        woodFrame.castShadow = true;
+        signGroup.add(woodFrame);
+
+        const signFace = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.08, 0.38),
+            new THREE.MeshStandardMaterial({ map: createSignboardTexture(), roughness: 0.35 })
+        );
+        signFace.position.z = 0.048;
+        signGroup.add(signFace);
+
+        // Hanging chains
+        const chainMat = new THREE.MeshStandardMaterial({ color: 0xe4e4e7, metalness: 0.85, roughness: 0.2 });
+        const chainL = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.38), chainMat);
+        chainL.position.set(-0.42, 0.38, 0.015);
+        const chainR = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.38), chainMat);
+        chainR.position.set(0.42, 0.38, 0.015);
+        signGroup.add(chainL, chainR);
+
+        signGroup.position.set(0, 2.18, 1.35);
+        boothGroup.add(signGroup);
+
+        /**
+         * ============================================================================
+         * 6. POPULATE 3D PRODUCTS & SHELVING UNITS
+         * ============================================================================
+         */
+
+        // --- A. BACK CENTER: TWO GOLD ARCHED SHELVING UNITS ---
+        const goldMat = new THREE.MeshStandardMaterial({
+            color: 0xd4af37,
+            metalness: 0.78,
+            roughness: 0.24
+        });
+        const shelfGlassMat = new THREE.MeshStandardMaterial({
+            color: 0xfef9c3,
+            roughness: 0.3,
+            metalness: 0.2
+        });
+
+        function buildGoldArchShelf(xCenter) {
+            const unit = new THREE.Group();
+            const width = 1.05;
+            const height = 1.85;
+            const depth = 0.38;
+
+            // Vertical posts
+            [-width / 2, width / 2].forEach(dx => {
+                [-depth / 2, depth / 2].forEach(dz => {
+                    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, height, 12), goldMat);
+                    post.position.set(dx, height / 2, dz);
+                    unit.add(post);
+                });
+            });
+
+            // Top Arch Curves
+            [-depth / 2, depth / 2].forEach(dz => {
+                const arch = new THREE.Mesh(new THREE.TorusGeometry(width / 2, 0.015, 10, 28, Math.PI), goldMat);
+                arch.position.set(0, height, dz);
+                unit.add(arch);
+            });
+
+            // 5 Horizontal Shelves
+            const shelfHeights = [0.12, 0.56, 1.0, 1.44, 1.85];
+            shelfHeights.forEach(y => {
+                const plank = new THREE.Mesh(new THREE.BoxGeometry(width, 0.025, depth), shelfGlassMat);
+                plank.position.set(0, y, 0);
+                plank.castShadow = true;
+                plank.receiveShadow = true;
+                unit.add(plank);
+            });
+
+            unit.position.set(xCenter, 0, -1.62);
+            boothGroup.add(unit);
+        }
+
+        buildGoldArchShelf(-0.56);
+        buildGoldArchShelf(0.56);
+
+        // Populate Gold Shelves with Toys, Plushies & Boxes
+        // 1. Top Shelf Right: Architecture & Car Building Block Boxes
+        const blockBox1 = new THREE.Mesh(
+            new THREE.BoxGeometry(0.42, 0.34, 0.24),
+            new THREE.MeshStandardMaterial({ map: createProductBoxTexture('#1e3a8a', '#38bdf8', 'SUPER CAR 3D') })
+        );
+        blockBox1.position.set(0.35, 2.04, -1.62);
+        registerInteractive(blockBox1, 'building-blocks');
+        boothGroup.add(blockBox1);
+
+        const blockBox2 = new THREE.Mesh(
+            new THREE.BoxGeometry(0.42, 0.38, 0.24),
+            new THREE.MeshStandardMaterial({ map: createProductBoxTexture('#1f2937', '#f59e0b', 'CASTLE BLOCKS') })
+        );
+        blockBox2.position.set(0.80, 2.06, -1.62);
+        registerInteractive(blockBox2, 'building-blocks');
+        boothGroup.add(blockBox2);
+
+        // Top Shelf Left: Colorful Toy Boxes
+        const toyColors = ['#facc15', '#ef4444', '#22c55e', '#3b82f6'];
+        toyColors.forEach((col, i) => {
+            const box = new THREE.Mesh(
+                new THREE.BoxGeometry(0.21, 0.28, 0.22),
+                new THREE.MeshStandardMaterial({ map: createProductBoxTexture(col, '#ffffff', 'TOY SET') })
+            );
+            box.position.set(-0.90 + i * 0.23, 2.0, -1.62);
+        // Floating Ambient Mall Dust Motes for Photorealistic Depth
+        const dustCount = 140;
+        const dustGeo = new THREE.BufferGeometry();
+        const dustPositions = new Float32Array(dustCount * 3);
+        for (let i = 0; i < dustCount * 3; i += 3) {
+            dustPositions[i] = (Math.random() - 0.5) * 3.4;
+            dustPositions[i + 1] = Math.random() * 2.6 + 0.1;
+            dustPositions[i + 2] = (Math.random() - 0.5) * 3.8;
+        }
+        dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+        const dustMat = new THREE.PointsMaterial({
+            color: 0xffe8a3,
+            size: 0.016,
+            transparent: true,
+            opacity: 0.55
+        });
+        const dustParticles = new THREE.Points(dustGeo, dustMat);
+        scene.add(dustParticles);
+
+        /**
+         * ============================================================================
+         * 8. CAMERA TRANSITION (GSAP SMOOTH FLY-TO) & PHOTO PARALLAX CONTROLLER
+         * ============================================================================
+         */
+        function flyToCamera(camObj, targetObj) {
+            if (window.gsap) {
+                gsap.killTweensOf(camera.position);
+                gsap.killTweensOf(controls.target);
+                gsap.to(camera.position, {
+                    x: camObj.x,
+                    y: camObj.y,
+                    z: camObj.z,
+                    duration: 1.05,
+                    ease: 'power3.inOut'
+                });
+                gsap.to(controls.target, {
+                    x: targetObj.x,
+                    y: targetObj.y,
+                    z: targetObj.z,
+                    duration: 1.05,
+                    ease: 'power3.inOut'
+                });
+            } else {
+                targetCamPos.set(camObj.x, camObj.y, camObj.z);
+                targetLookAt.set(targetObj.x, targetObj.y, targetObj.z);
+                isCameraTransitioning = true;
+            }
+        }
+
+        // 4. Bottom Shelf Left: My Melody Plush Bag
+        const melodyBag = new THREE.Mesh(
+            new THREE.BoxGeometry(0.36, 0.32, 0.22),
+            new THREE.MeshStandardMaterial({ color: 0xfbcfe8, roughness: 0.85 })
+        );
+        melodyBag.position.set(-0.45, 0.30, -1.60);
+        const melodyEars = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.04, 0.05, 0.22, 12),
+            new THREE.MeshStandardMaterial({ color: 0xf472b6 })
+        );
+        melodyEars.position.set(-0.45, 0.48, -1.60);
+        registerInteractive(melodyBag, 'my-melody-bag');
+        boothGroup.add(melodyBag, melodyEars);
+
+        // --- B. LEFT ZONE: WIRE GRID + ROTATING KEYCHAIN & PLUSH RACK ---
+        const rackGroup = new THREE.Group();
+        const metalWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.45, roughness: 0.3 });
+        const blackGridMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.4 });
+
+        // Back wall wire grid for top plushies
+        const wireGrid = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.35, 0.85), blackGridMat);
+        wireGrid.position.set(-1.54, 1.75, 0.25);
+        boothGroup.add(wireGrid);
+
+        // 3 Green Alien Plushies on top row
+        [-0.02, 0.25, 0.52].forEach((zOff) => {
+            const alien = new THREE.Mesh(
+                new THREE.SphereGeometry(0.125, 18, 18),
+                new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.8 })
+            );
+            alien.scale.set(0.95, 1.25, 1.0);
+            alien.position.set(-1.42, 2.22, zOff);
+            registerInteractive(alien, 'alien-plush');
+            boothGroup.add(alien);
+        });
+
+        // 3 Powerpuff Plushies on second row
+        const ppColors = [0xf472b6, 0x38bdf8, 0xa3e635];
+        [-0.02, 0.25, 0.52].forEach((zOff, i) => {
+            const pp = new THREE.Mesh(
+                new THREE.SphereGeometry(0.11, 18, 18),
+                new THREE.MeshStandardMaterial({ color: ppColors[i], roughness: 0.75 })
+            );
+            pp.position.set(-1.42, 1.92, zOff);
+            registerInteractive(pp, 'powerpuff-plush');
+            boothGroup.add(pp);
+        });
+
+        // White Rotating Keychain Carousel Stand
+        const centerPole = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.028, 1.82, 16), metalWhiteMat);
+        centerPole.position.set(0, 0.92, 0);
+        rackGroup.add(centerPole);
+
+        // Star Base with wheels
+        for (let a = 0; a < 4; a++) {
+            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.035, 0.045), metalWhiteMat);
+            leg.position.y = 0.05;
+            leg.rotation.y = (a * Math.PI) / 4;
+            rackGroup.add(leg);
+        }
+
+        // 4 Tiered Rotating Rings full of Colorful Keychains
+        const carouselTiers = new THREE.Group();
+        const ringHeights = [0.48, 0.85, 1.22, 1.58];
+        const charmPalette = [0xf43f5e, 0xfacc15, 0x38bdf8, 0xa855f7, 0x34d399, 0xfb923c, 0xf472b6];
+
+        ringHeights.forEach((ry, tIdx) => {
+            const radius = 0.34 - tIdx * 0.02;
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.012, 10, 28), metalWhiteMat);
+            ring.rotation.x = Math.PI / 2;
+            ring.position.y = ry;
+            carouselTiers.add(ring);
+
+            // Hang 14 colorful keychains around each ring
+            const count = 14;
+            for (let k = 0; k < count; k++) {
+                const angle = (k / count) * Math.PI * 2;
+                const charm = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.045, 0.14, 0.02),
+                    new THREE.MeshStandardMaterial({
+                        color: charmPalette[(k + tIdx) % charmPalette.length],
+                        roughness: 0.4
+                    })
+                );
+                charm.position.set(
+                    Math.cos(angle) * radius,
+                    ry - 0.08,
+                    Math.sin(angle) * radius
+                );
+                charm.rotation.y = -angle;
+                registerInteractive(charm, 'keychains-carousel');
+                carouselTiers.add(charm);
+            }
+        });
+
+        rackGroup.add(carouselTiers);
+        rackGroup.position.set(-1.12, 0, 0.65);
+        boothGroup.add(rackGroup);
+
+        // --- C. RIGHT WALL: THREE FLOATING WHITE SHELVES ---
+        const whiteShelfMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 });
+        const shelfLevelsY = [0.85, 1.38, 1.88];
+
+        shelfLevelsY.forEach((sy) => {
+            const plank = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.04, 1.65), whiteShelfMat);
+            plank.position.set(1.40, sy, -0.25);
+            plank.castShadow = true;
+            plank.receiveShadow = true;
+            boothGroup.add(plank);
+        });
+
+        // 1. Top Right Shelf: Backpacks (Taupe/Beige, Burgundy, Black)
+        const backpackSpecs = [
+            { z: 0.25, color: 0xa69688, scale: 1.08 }, // Front Beige/Taupe Backpack
+            { z: -0.18, color: 0x7f1d1d, scale: 1.0 },  // Burgundy Backpack
+            { z: -0.58, color: 0x1e293b, scale: 0.96 }  // Black Backpack
+        ];
+        backpackSpecs.forEach((bp) => {
+            const bag = new THREE.Mesh(
+                new THREE.BoxGeometry(0.28 * bp.scale, 0.44 * bp.scale, 0.34 * bp.scale),
+                new THREE.MeshStandardMaterial({ color: bp.color, roughness: 0.65 })
+            );
+            bag.position.set(1.40, 1.90 + 0.22 * bp.scale, bp.z);
+            bag.castShadow = true;
+            registerInteractive(bag, 'laptop-backpack-taupe');
+            boothGroup.add(bag);
+
+            // Front zipper pocket detail
+            const pocket = new THREE.Mesh(
+                new THREE.BoxGeometry(0.05, 0.22 * bp.scale, 0.26 * bp.scale),
+                new THREE.MeshStandardMaterial({ color: bp.color, roughness: 0.55 })
+            );
+            pocket.position.set(1.25, 1.84 + 0.16 * bp.scale, bp.z);
+            registerInteractive(pocket, 'laptop-backpack-taupe');
+            boothGroup.add(pocket);
+        });
+
+        // 2. Middle Right Shelf: Red Luxury Gift Boxes & Clear Acrylic Organizers
+        const redBoxMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 });
+        const redPositions = [
+            { z: 0.15, w: 0.24, h: 0.22, d: 0.24 },
+            { z: 0.15, w: 0.20, h: 0.12, d: 0.20, yOff: 0.22 },
+            { z: -0.18, w: 0.18, h: 0.15, d: 0.18 },
+            { z: -0.45, w: 0.22, h: 0.18, d: 0.22 }
+        ];
+        redPositions.forEach((rb) => {
+            const box = new THREE.Mesh(new THREE.BoxGeometry(rb.w, rb.h, rb.d), redBoxMat);
+            box.position.set(1.38, 1.40 + rb.h / 2 + (rb.yOff || 0), rb.z);
+            registerInteractive(box, 'red-gift-boxes');
+            boothGroup.add(box);
+        });
+
+        // Clear Acrylic Organizer Box
+        const acrylicBox = new THREE.Mesh(
+            new THREE.BoxGeometry(0.24, 0.30, 0.28),
+            new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.42,
+                roughness: 0.1
+            })
+        );
+        acrylicBox.position.set(1.38, 1.55, 0.44);
+        registerInteractive(acrylicBox, 'red-gift-boxes');
+        boothGroup.add(acrylicBox);
+
+        // 3. Bottom Right Shelf: Stacked Pastel Notebooks & Planners
+        const nbColors = [0xf9a8d4, 0xc4b5fd, 0xfde68a, 0x99f6e4, 0xfda4af];
+        for (let stack = 0; stack < 4; stack++) {
+            for (let layer = 0; layer < 4; layer++) {
+                const nb = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.28, 0.025, 0.22),
+                    new THREE.MeshStandardMaterial({ color: nbColors[(stack + layer) % nbColors.length] })
+                );
+                nb.position.set(1.38, 0.88 + layer * 0.027, -0.55 + stack * 0.34);
+                registerInteractive(nb, 'pastel-notebooks');
+                boothGroup.add(nb);
+            }
+        }
+
+        // --- D. FRONT RIGHT FLOOR: TRANSPARENT CYLINDRICAL BALL BIN ---
+        const binGroup = new THREE.Group();
+        const binCylinder = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.25, 0.25, 0.88, 28, 1, true),
+            new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.32,
+                roughness: 0.12,
+                side: THREE.DoubleSide
+            })
+        );
+        binCylinder.position.y = 0.44;
+        binGroup.add(binCylinder);
+
+        // Pink Top & Bottom Rims
+        const pinkRimMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.4 });
+        const topRim = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.028, 14, 32), pinkRimMat);
+        topRim.rotation.x = Math.PI / 2;
+        topRim.position.y = 0.88;
+        const bottomRim = topRim.clone();
+        bottomRim.position.y = 0.02;
+        binGroup.add(topRim, bottomRim);
+
+        // Colorful Foam Sports Balls Inside the Bin
+        const ballData = [
+            { x: -0.07, y: 0.14, z: 0.05, c: 0xfacc15 },
+            { x: 0.08, y: 0.15, z: -0.06, c: 0x2563eb },
+            { x: -0.06, y: 0.32, z: -0.05, c: 0x1d4ed8 },
+            { x: 0.07, y: 0.34, z: 0.07, c: 0xf97316 },
+            { x: 0.06, y: 0.50, z: -0.04, c: 0xf8fafc },
+            { x: -0.08, y: 0.54, z: 0.06, c: 0x16a34a },
+            { x: -0.04, y: 0.68, z: 0.04, c: 0xeab308 },
+            { x: 0.08, y: 0.70, z: -0.05, c: 0xb45309 }
+        ];
+        ballData.forEach((b) => {
+            const ball = new THREE.Mesh(
+                new THREE.SphereGeometry(0.115, 20, 20),
+                new THREE.MeshStandardMaterial({ color: b.c, roughness: 0.55 })
+            );
+            ball.position.set(b.x, b.y, b.z);
+            registerInteractive(ball, 'foam-sports-balls');
+            binGroup.add(ball);
+        });
+
+        binGroup.position.set(1.12, 0, 1.18);
+        boothGroup.add(binGroup);
+
+        /**
+         * ============================================================================
+         * 7. FLOATING 3D-PROJECTED HOTSPOTS & RAYCASTING INTERACTION
+         * ============================================================================
+         */
+        const hotspotsLayer = document.getElementById('hotspots-layer');
+        const hotspotElements = [];
+
+        PRODUCTS.forEach((prod, idx) => {
+            const pin = document.createElement('button');
+            pin.className = 'hotspot-pin pointer-events-auto group flex items-center gap-1.5';
+            pin.innerHTML = `
+                <div class="relative w-7 h-7 rounded-full bg-amber-400 text-stone-950 font-black text-xs flex items-center justify-center shadow-lg border-2 border-white">
+                    <span class="hotspot-ring"></span>
+                    <span>${idx + 1}</span>
+                </div>
+                <span class="hidden sm:inline-block glass-panel text-white text-[11px] font-bold px-2.5 py-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                    ${prod.title}
+                </span>
+            `;
+            pin.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openProductByIndex(idx);
+            });
+            hotspotsLayer.appendChild(pin);
+            hotspotElements.push({ el: pin, pos: new THREE.Vector3(prod.meshPos.x, prod.meshPos.y, prod.meshPos.z) });
+        });
+
+        function updateHotspotsProjection() {
+            if (!showHotspots) {
+                hotspotsLayer.style.display = 'none';
+                return;
+            }
+            hotspotsLayer.style.display = 'block';
+            const widthHalf = window.innerWidth / 2;
+            const heightHalf = window.innerHeight / 2;
+
+            hotspotElements.forEach((item) => {
+                const projected = item.pos.clone().project(camera);
+                // Check if behind camera
+                if (projected.z > 1) {
+                    item.el.style.display = 'none';
+                } else {
+                    item.el.style.display = 'flex';
+                    const x = (projected.x * widthHalf) + widthHalf;
+                    const y = -(projected.y * heightHalf) + heightHalf;
+                    item.el.style.left = `${x}px`;
+                    item.el.style.top = `${y}px`;
+                }
+            });
+        }
+
+        // Raycaster for direct 3D mesh hover & click
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        const hoverTooltip = document.getElementById('hover-tooltip');
+        let pointerDownPos = { x: 0, y: 0 };
+
+        window.addEventListener('pointermove', (e) => {
+            pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+            pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(pointer, camera);
+            const intersects = raycaster.intersectObjects(interactiveMeshes, false);
+
+            if (intersects.length > 0) {
+                const prodId = intersects[0].object.userData.productId;
+                const prod = PRODUCTS.find(p => p.id === prodId);
+                if (prod) {
+                    container.style.cursor = 'pointer';
+                    hoverTooltip.textContent = `${prod.emoji} ${prod.title} — ${prod.price.toLocaleString()} د.ع`;
+                    hoverTooltip.style.left = `${e.clientX}px`;
+                    hoverTooltip.style.top = `${e.clientY}px`;
+                    hoverTooltip.classList.remove('hidden');
+                    return;
+                }
+            }
+            container.style.cursor = 'grab';
+            hoverTooltip.classList.add('hidden');
+        });
+
+        container.addEventListener('pointerdown', (e) => {
+            pointerDownPos = { x: e.clientX, y: e.clientY };
+        });
+
+        container.addEventListener('pointerup', (e) => {
+            // Only trigger click if pointer didn't drag the camera
+            const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+            if (dist > 6) return;
+
+            pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+            pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(pointer, camera);
+            const intersects = raycaster.intersectObjects(interactiveMeshes, false);
+            if (intersects.length > 0) {
+                const prodId = intersects[0].object.userData.productId;
+                const idx = PRODUCTS.findIndex(p => p.id === prodId);
+                if (idx !== -1) {
+                    openProductByIndex(idx);
+                }
+            }
+        });
+
+        /**
+         * ============================================================================
+         * 8. CAMERA TRANSITION & UI CONTROLLERS
+         * ============================================================================
+         */
+        function flyToCamera(camObj, targetObj) {
+        // Interactive Photo Map Modal Actions + 3D Parallax & Real Photo Upload
+        const photoMapModal = document.getElementById('photo-map-modal');
+        const parallaxStage = document.getElementById('parallax-photo-stage');
+        const realPhotoImg = document.getElementById('uploaded-real-photo');
+        const photoCanvas = document.getElementById('photorealistic-booth-canvas');
+
+        // Render photorealistic preview onto the interactive photo canvas
+        function renderPhotorealisticPreviewCanvas() {
+            if (!photoCanvas) return;
+            const ctx = photoCanvas.getContext('2d');
+            // Render current Three.js realistic booth view into the photo stage
+            renderer.render(scene, camera);
+            ctx.drawImage(renderer.domElement, 0, 0, photoCanvas.width, photoCanvas.height);
+        }
+
+        document.getElementById('toggle-photo-map-btn').addEventListener('click', () => {
+            renderPhotorealisticPreviewCanvas();
+            photoMapModal.classList.remove('hidden');
+            photoMapModal.classList.add('flex');
+        });
+        document.getElementById('close-photo-map-btn').addEventListener('click', () => {
+            photoMapModal.classList.add('hidden');
+            photoMapModal.classList.remove('flex');
+        });
+
+        // Handle user uploading their exact photo for 3D parallax + hotspot mapping
+        document.getElementById('real-photo-upload').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                realPhotoImg.src = ev.target.result;
+                realPhotoImg.classList.remove('hidden');
+                photoCanvas.classList.add('hidden');
+
+                // Also project the real photo onto the 3D booth background plane for hyper-realism
+                const texLoader = new THREE.TextureLoader();
+                texLoader.load(ev.target.result, (tex) => {
+                    tex.encoding = THREE.sRGBEncoding;
+                    backWall.material = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65 });
+                });
+                showToast('تم تطبيق صورتك الحقيقية في المشهد ثلاثي الأبعاد بنجاح!');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // 3D Tilt Parallax Effect on Photo Stage
+        parallaxStage.addEventListener('mousemove', (e) => {
+            const rect = parallaxStage.getBoundingClientRect();
+            const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+            const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+            parallaxStage.style.transform = `perspective(1100px) rotateY(${nx * 4.5}deg) rotateX(${-ny * 4.5}deg) scale(1.02)`;
+        });
+        parallaxStage.addEventListener('mouseleave', () => {
+            parallaxStage.style.transform = 'perspective(1100px) rotateY(0deg) rotateX(0deg) scale(1)';
+        });
+
+        window.selectProductFromPhoto = function(prodIdx) {
+            photoMapModal.classList.add('hidden');
+            photoMapModal.classList.remove('flex');
+            openProductByIndex(prodIdx, true);
+        };
+
+        // Product Drawer Controls
+        const productDrawer = document.getElementById('product-drawer');
+
+        function openProductByIndex(idx, moveCam = true) {
+            currentProductIndex = (idx + PRODUCTS.length) % PRODUCTS.length;
+            const prod = PRODUCTS[currentProductIndex];
+
+            document.getElementById('prod-category').textContent = prod.category;
+            document.getElementById('prod-title').textContent = prod.title;
+            document.getElementById('prod-price').textContent = prod.price.toLocaleString();
+            document.getElementById('prod-stock').textContent = prod.stock;
+            document.getElementById('prod-emoji-badge').textContent = prod.emoji;
+            document.getElementById('prod-desc').textContent = prod.desc;
+            document.getElementById('prod-index-indicator').textContent = `${currentProductIndex + 1} / ${PRODUCTS.length}`;
+
+            setActiveZoneButton(prod.zone);
+
+            if (moveCam) {
+                flyToCamera(prod.camPos, prod.target);
+            }
+
+            // Show drawer
+            isDrawerOpen = true;
+            productDrawer.classList.remove('translate-y-[130%]', 'sm:-translate-x-[120%]');
+            productDrawer.classList.add('translate-y-0', 'sm:translate-x-0');
+        }
+
+        function closeProductDrawer() {
+            isDrawerOpen = false;
+            productDrawer.classList.add('translate-y-[130%]', 'sm:-translate-x-[120%]');
+            productDrawer.classList.remove('translate-y-0', 'sm:translate-x-0');
+        }
+
+        document.getElementById('close-drawer-btn').addEventListener('click', closeProductDrawer);
+        document.getElementById('prev-prod-btn').addEventListener('click', () => openProductByIndex(currentProductIndex - 1));
+        document.getElementById('next-prod-btn').addEventListener('click', () => openProductByIndex(currentProductIndex + 1));
+
+        // Keyboard Left/Right Arrow navigation between products
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') openProductByIndex(currentProductIndex + 1);
+            if (e.key === 'ArrowRight') openProductByIndex(currentProductIndex - 1);
+            if (e.key === 'Escape') {
+                closeProductDrawer();
+                photoMapModal.classList.add('hidden');
+                photoMapModal.classList.remove('flex');
+                cartModal.classList.add('hidden');
+                cartModal.classList.remove('flex');
+            }
+        });
+
+        // Toggle Hotspots Button
+        document.getElementById('toggle-pins-btn').addEventListener('click', (e) => {
+            showHotspots = !showHotspots;
+            e.currentTarget.classList.toggle('opacity-50', !showHotspots);
+            showToast(showHotspots ? 'تم إظهار نقاط التفاعل على المنتجات' : 'تم إخفاء نقاط التفاعل');
+        });
+
+        /**
+         * ============================================================================
+         * 9. SHOPPING CART & TOAST FEEDBACK
+         * ============================================================================
+         */
+        function showToast(message) {
+            const toast = document.getElementById('toast-msg');
+            document.getElementById('toast-text').textContent = message;
+            toast.classList.remove('opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2400);
+        }
+
+        function updateCartUI() {
+            const badge = document.getElementById('cart-badge');
+            const list = document.getElementById('cart-items-list');
+            const totalEl = document.getElementById('cart-total-price');
+
+            const totalItems = cart.reduce((acc, item) => acc + item.qty, 0);
+            badge.textContent = totalItems;
+
+            if (cart.length === 0) {
+                list.innerHTML = `<p class="text-center text-stone-400 text-sm py-8">السلة فارغة حالياً. انقر على أي منتج في البوث لإضافته!</p>`;
+                totalEl.textContent = '0 د.ع';
+                return;
+            }
+
+            let totalPrice = 0;
+            list.innerHTML = cart.map((item, i) => {
+                totalPrice += item.price * item.qty;
+                return `
+                    <div class="flex items-center justify-between bg-white/5 p-2.5 rounded-xl border border-white/10">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-2xl">${item.emoji}</span>
+                            <div>
+                                <h4 class="text-xs font-bold text-white">${item.title}</h4>
+                                <p class="text-[11px] text-amber-400 font-bold">${item.price.toLocaleString()} د.ع × ${item.qty}</p>
+                            </div>
+                        </div>
+                        <button onclick="removeCartItem(${i})" class="text-rose-400 hover:text-rose-300 px-2 py-1 text-xs">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            totalEl.textContent = `${totalPrice.toLocaleString()} د.ع`;
+        }
+
+        window.removeCartItem = function(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        };
+
+        document.getElementById('add-to-cart-btn').addEventListener('click', () => {
+            const prod = PRODUCTS[currentProductIndex];
+            const existing = cart.find(c => c.id === prod.id);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...prod, qty: 1 });
+            }
+            updateCartUI();
+            showToast(`تمت إضافة "${prod.title}" إلى السلة`);
+        });
+
+        const cartModal = document.getElementById('cart-modal');
+        document.getElementById('open-cart-btn').addEventListener('click', () => {
+            updateCartUI();
+            cartModal.classList.remove('hidden');
+            cartModal.classList.add('flex');
+        });
+        document.getElementById('close-cart-btn').addEventListener('click', () => {
+            cartModal.classList.add('hidden');
+            cartModal.classList.remove('flex');
+        });
+        document.getElementById('clear-cart-btn').addEventListener('click', () => {
+            cart = [];
+            updateCartUI();
+        });
+        document.getElementById('confirm-order-btn').addEventListener('click', () => {
+            if (cart.length === 0) {
+                showToast('يرجى إضافة منتجات أولاً');
+                return;
+            }
+            cart = [];
+            updateCartUI();
+            cartModal.classList.add('hidden');
+            cartModal.classList.remove('flex');
+            showToast('تم إرسال طلبك بنجاح إلى فريق مكتبة الربيعي!');
+        });
+
+        /**
+         * ============================================================================
+         * 10. ANIMATION LOOP & WINDOW RESIZE
+         * ============================================================================
+         */
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const elapsed = clock.getElapsedTime();
+
+            // Gentle rotation for the keychain carousel rack
+            carouselTiers.rotation.y = elapsed * 0.28;
+            // Subtle pendulum sway for the hanging signboard & floating dust motes
+            signGroup.rotation.z = Math.sin(elapsed * 1.4) * 0.012;
+            dustParticles.rotation.y = elapsed * 0.03;
+
+            // Smooth camera flight interpolation (fallback if GSAP not active)
+            if (isCameraTransitioning) {
+                camera.position.lerp(targetCamPos, 0.065);
+                controls.target.lerp(targetLookAt, 0.065);
+
+                if (camera.position.distanceTo(targetCamPos) < 0.02 && controls.target.distanceTo(targetLookAt) < 0.02) {
+                    isCameraTransitioning = false;
+                }
+            }
+
+            controls.update();
+            updateHotspotsProjection();
+            renderer.render(scene, camera);
+        }
+
+        window.onload = function() {
+            updateCartUI();
+            animate();
+            const loader = document.getElementById('loading-screen');
+            setTimeout(() => {
+                loader.classList.add('opacity-0');
+                setTimeout(() => loader.remove(), 700);
+            }, 450);
+        };
+    </script>
 </body>
 </html>
